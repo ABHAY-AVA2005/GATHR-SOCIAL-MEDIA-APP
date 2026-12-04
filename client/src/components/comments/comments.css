@@ -1,0 +1,31 @@
+/* These rules place each comment's picture beside its text and posting time.
+   A compact row keeps discussion readable without overwhelming the post. */
+.comment{
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+}
+.comment p{
+    margin: 0px;
+}
+.comment .userPhoto{
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.comment .commentBox{
+    display: flex;
+    flex-direction: column;
+}
+.comment .commentText{
+    display: flex;
+    gap: 5px;
+    white-space: initial;
+}
+.comment .commentText .userName{
+    font-weight: 500;
+}
+.comment .commentBox .time{
+    color: #737373;
+}

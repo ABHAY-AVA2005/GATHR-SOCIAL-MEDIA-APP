@@ -1,0 +1,28 @@
+# See the GitHub guide for other patterns supported by this ignore file.
+# Git, the project's version tracker, uses these rules to skip local and generated files.
+/.env
+# Ignore node_modules, the folder containing downloaded client libraries.
+# Package files can restore these libraries, so they do not belong in version control.
+/node_modules
+/.pnp
+.pnp.js
+
+# Ignore coverage, the report showing which code was exercised by tests.
+# The test tools can recreate these reports whenever they run.
+/coverage
+
+# Ignore the generated production bundle, the browser-ready output from a build.
+# The build tool can recreate this folder from the editable source files.
+/build
+
+# Ignore files created by operating systems and local environment settings.
+# These vary between developers and are not required to build the app.
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

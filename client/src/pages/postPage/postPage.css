@@ -1,0 +1,19 @@
+/* These rules center the selected post within its page.
+   Mobile margins reserve space for the fixed header and bottom navigation. */
+.postPage{
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 20px;
+}
+.postPage .navbar{
+    position: fixed;
+}
+.postPage .post{
+    margin:auto;
+}
+@media(max-width:600px){
+    .postPage .post{
+        margin-top: 58px;
+        margin-bottom: 70px;
+    }
+}

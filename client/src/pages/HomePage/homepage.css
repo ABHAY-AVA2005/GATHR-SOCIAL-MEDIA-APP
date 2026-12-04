@@ -1,0 +1,49 @@
+/* These rules position the post feed beside suggestions on larger screens.
+   At narrower widths, stacking the panels keeps each post card readable. */
+.homepage{
+    display: flex;
+}
+.homepage .outerDiv{
+    display: flex;
+    justify-content: center;
+    margin-left: 270px;
+    width: calc(100% - 270px);
+}
+.homepage .outerDiv.newUser{
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.homepage .innerDiv{
+    display: flex;
+    width: 100%;
+    gap: 64px;
+    justify-content: center;
+}
+.homepage .recommendation_sec{
+    justify-self: flex-start;
+}
+.homepage .navbar{
+    position: fixed;
+}
+@media(max-width:900px){
+    .homepage .outerDiv{
+        margin-left: 68px;
+        width: calc(100% - 68px);
+    }
+    .homepage .innerDiv{
+        flex-direction: column-reverse;
+        gap: 0px;
+    }
+}
+@media(max-width:600px){
+    .homepage .outerDiv{
+        margin-top: 55px;
+        margin-bottom: 62px;
+        margin-left: 0px;
+        width: 100%;
+    }
+    .homepage .outerDiv .feed{
+        width: 100%;
+    }
+}

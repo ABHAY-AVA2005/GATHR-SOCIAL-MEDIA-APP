@@ -1,0 +1,254 @@
+.messagesPage{
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+.messagesLayout{
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin-left: 270px;
+}
+.conversationList{
+    width: 330px;
+    flex: 0 0 330px;
+    overflow-y: auto;
+    border-right: 1px solid #d0d0d0;
+}
+.conversationList h1{
+    padding: 18px;
+    margin: 0;
+}
+.emptyConversations{
+    padding: 18px;
+}
+.conversationItem{
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+.conversationItem:hover,
+.conversationItem.selected{
+    background: rgba(120, 120, 120, 0.13);
+}
+.conversationItem:focus-visible,
+.messageComposer button:focus-visible{
+    outline: 2px solid #168fc0;
+    outline-offset: -2px;
+}
+.conversationItem img,
+.messageThreadHeader img{
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.conversationDetails{
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+.conversationDetails span{
+    overflow: hidden;
+    color: #777;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dark .conversationDetails span{
+    color: #aaa;
+}
+.unreadCount{
+    display: grid;
+    min-width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: #168fc0;
+    color: white;
+    font-size: 12px;
+}
+.messageThread{
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+.messageThreadHeader{
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid #d0d0d0;
+}
+.messageThreadHeader h2{
+    margin: 0;
+    font-size: 18px;
+}
+.threadBack{
+    display: none;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+}
+.threadBack:focus-visible{
+    outline: 2px solid #168fc0;
+    outline-offset: 2px;
+}
+.messageList{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 18px;
+}
+.messageBubble{
+    align-self: flex-start;
+    max-width: min(70%, 560px);
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    background: #ececec;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.messageBubble.own{
+    align-self: flex-end;
+    border-radius: 16px 16px 4px 16px;
+    background: #168fc0;
+    color: white;
+}
+.dark .messageBubble:not(.own){
+    background: #303030;
+}
+.messageComposer{
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    padding: 14px;
+    border-top: 1px solid #d0d0d0;
+}
+.messageComposer textarea{
+    flex: 1;
+    min-height: 42px;
+    max-height: 140px;
+    resize: vertical;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+.messageComposer button{
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #168fc0;
+    color: white;
+    cursor: pointer;
+}
+.messageComposer .suggestReplyButton{
+    border: 1px solid #168fc0;
+    background: transparent;
+    color: #168fc0;
+}
+.replyPrivacyNote{
+    margin: 0;
+    padding: 0 14px 8px;
+    color: #777;
+    font-size: 12px;
+}
+.dark .replyPrivacyNote{
+    color: #aaa;
+}
+.replySuggestions{
+    display: grid;
+    gap: 8px;
+    padding: 0 14px 14px;
+}
+.replySuggestions button{
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+.messageComposer button:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.noConversationSelected{
+    margin: auto;
+    text-align: center;
+}
+.noConversationSelected .threadBack{
+    display: inline-block;
+    margin-top: 12px;
+}
+.srOnly{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+@media(max-width: 900px){
+    .messagesLayout{
+        margin-left: 68px;
+    }
+}
+@media(max-width: 600px){
+    .messagesPage{
+        height: calc(100vh - 60px);
+    }
+    .messagesLayout{
+        margin-left: 0;
+        height: calc(100% - 60px);
+        margin-bottom: 60px;
+    }
+    .conversationList{
+        width: 100%;
+        flex-basis: 100%;
+    }
+    .messagesLayout.hasSelected .conversationList{
+        display: none;
+    }
+    .messageThread{
+        display: none;
+    }
+    .messagesLayout.hasSelected .messageThread{
+        display: flex;
+    }
+    .threadBack{
+        display: block;
+    }
+    .messageComposer{
+        flex-wrap: wrap;
+    }
+    .messageComposer textarea{
+        flex-basis: 100%;
+    }
+}

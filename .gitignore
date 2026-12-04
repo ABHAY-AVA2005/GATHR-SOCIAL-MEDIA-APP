@@ -1,0 +1,25 @@
+# Environment files can contain credentials. Keep only the safe templates.
+.env
+.env.*
+!.env.example
+
+# Installed dependencies and generated output.
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+# Unused legacy Frink branding assets.
+client/public/assets/1.jpg
+client/public/assets/3.jpg
+
+# Local editor and operating-system files.
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files.
+*.log
+npm-debug.log*
+yarn-debug.log*
+*.tmp

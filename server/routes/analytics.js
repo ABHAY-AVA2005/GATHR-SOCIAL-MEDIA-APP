@@ -1,0 +1,9 @@
+import express from "express";
+import { getAnalyticsSummaryController, recordAnalyticsEventController } from "../controllers/analyticsController.js";
+import { requireModerator } from "../middleware/requireModerator.js";
+import { verifyToken } from "../middleware/verifyToken.js";
+
+export const analyticsRoute = express.Router();
+
+analyticsRoute.post("/events", verifyToken, recordAnalyticsEventController);
+analyticsRoute.get("/summary", verifyToken, requireModerator, getAnalyticsSummaryController);

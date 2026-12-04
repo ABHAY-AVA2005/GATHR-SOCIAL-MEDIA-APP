@@ -1,0 +1,87 @@
+.notificationsPage{
+    display: flex;
+    min-height: 100vh;
+}
+.notificationsContent{
+    width: min(720px, calc(100% - 300px));
+    margin: 30px auto;
+}
+.notificationsContent h1{
+    margin-top: 0;
+}
+.notificationList{
+    display: grid;
+}
+.notificationItem{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid #d5d5d5;
+}
+.notificationItem.unread{
+    background: rgba(22, 143, 192, 0.1);
+}
+.notificationOpen{
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+.notificationOpen img{
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.notificationOpen span{
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.notificationOpen time{
+    color: #777;
+    font-size: 12px;
+}
+.dark .notificationOpen time{
+    color: #aaa;
+}
+.notificationOpen:focus-visible,
+.acceptFollowRequest:focus-visible{
+    outline: 2px solid #168fc0;
+    outline-offset: 2px;
+}
+.acceptFollowRequest{
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #168fc0;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+}
+.acceptFollowRequest:disabled{
+    opacity: 0.6;
+    cursor: wait;
+}
+@media(max-width: 900px){
+    .notificationsContent{
+        width: calc(100% - 100px);
+        margin-left: 78px;
+    }
+}
+@media(max-width: 600px){
+    .notificationsContent{
+        width: calc(100% - 32px);
+        margin: 24px 16px 80px;
+    }
+}

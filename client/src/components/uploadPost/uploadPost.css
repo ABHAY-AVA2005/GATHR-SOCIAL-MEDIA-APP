@@ -1,0 +1,282 @@
+/* These rules style image selection and the details panel in the post-creation flow.
+   Narrow-screen rules stack the preview above the text fields to fit the display. */
+.newPostPage{
+    display: flex;
+    height: 100vh;
+}
+.newPostPage p{
+    margin: 0px;
+}
+.newPost{
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    border-radius: 10px;
+    box-shadow: 0px 0px 5px rgb(207, 207, 207);
+}
+.dark .newPost{
+    box-shadow: 0px 0px 5px rgb(40, 40, 40);
+    background-color: rgb(30, 30, 30);
+}
+.newPost .newPostHeader{
+    display: flex;
+    height: 35px;
+    align-items: center;
+    padding: 0px 10px;
+    justify-content: space-between;
+    border-bottom: 1px solid rgb(219, 219, 219);
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+}
+.dark .newPost .newPostHeader{
+    border-bottom: 1px solid rgb(65, 65, 65);
+}
+.newPost .newPostHeader i{
+    user-select: none;
+}
+.newPost .newPostHeader button{
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+.newPost .newPostHeader .share{
+    font-size: 14px;
+    color: rgb(0, 167, 233);
+    user-select: none;
+    font-weight: 500;
+}
+.newPost .newPostHeader .uploading{
+    width: 30px;
+    height: 30px;
+}
+.inner.active{
+    transition: 0.5s;
+    width: 400px;
+    transition: 0.5s;
+}
+.inner{
+    transition: 0.5s;
+    width: 650px;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    transition: 0.5s;
+}
+.section1.active{
+    display: flex;
+    width:400px;
+    height: 400px;
+    justify-content: center;
+    align-items: center;
+}
+.section2.active{
+    display: flex;
+    width:650px;
+    height: 400px;
+}
+.section2.active .postdetails{
+    display: flex;
+    flex-direction: column;
+    width: 250px;
+    overflow-y: auto;
+    border-left: 1px solid rgb(219, 219, 219);
+}
+.dark .section2.active .postdetails{
+    border-left: 1px solid rgb(65, 65, 65);
+}
+.section2.active .userDetails{
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.section2.active .userDetails .profilePic{
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+.section2.active .userDetails .username{
+    font-size: 14px;
+    font-weight: 500;
+}
+.section2.active .description{
+    resize: none;
+    font-size: 14px;
+    font-weight: 200;
+    padding: 10px;
+    height: 150px;
+    border: none;
+    border-bottom: 1px solid rgb(219, 219, 219);
+}
+.dark .section2.active .description{
+    border-bottom: 1px solid rgb(65, 65, 65);
+    background-color: rgb(30, 30, 30);
+    color: white;
+}
+.section2.active .location{
+    padding: 10px;
+    border: none;
+    border-bottom: 1px solid rgb(219, 219, 219);
+}
+.dark .section2.active .location{
+    border-bottom: 1px solid rgb(65, 65, 65);
+    background-color: rgb(30, 30, 30);
+    color: white;
+}
+.section2.active .description:focus,
+.section2.active .location:focus{
+    outline: none;
+}
+.geminiCaptionTools,
+.altTextEditor{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgb(219, 219, 219);
+    font-size: 12px;
+}
+.dark .geminiCaptionTools,
+.dark .altTextEditor{
+    border-bottom-color: rgb(65, 65, 65);
+}
+.geminiCaptionTools label{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.geminiCaptionTools select,
+.geminiCaptionTools button,
+.suggestAltText{
+    padding: 6px 8px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+.geminiCaptionTools button,
+.suggestAltText{
+    cursor: pointer;
+}
+.geminiCaptionTools button:disabled,
+.suggestAltText:disabled{
+    opacity: .6;
+    cursor: wait;
+}
+.geminiCaptionTools .captionSuggestion{
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.geminiCaptionTools small,
+.altTextPrivacy{
+    color: #777;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.dark .geminiCaptionTools small,
+.dark .altTextPrivacy{
+    color: #aaa;
+}
+.altTextEditor textarea{
+    min-height: 48px;
+    max-height: 90px;
+    resize: vertical;
+    padding: 6px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+.suggestAltText{
+    margin: 8px 10px 0;
+}
+.altTextPrivacy{
+    padding: 0 10px 8px;
+}
+.section1,
+.section2{
+    display: none;
+}
+.inner .section2.active .postImage{
+    width: 400px;
+    height: 400px;
+    overflow: hidden;
+    border-bottom-left-radius: 10px;
+}
+.inner .section2.active img{
+    transition: 0.5s;
+    height: 100%;
+    width: 100%;
+    align-self: center;
+    border-bottom-left-radius: 10px;
+    object-fit: contain;
+    transition: 0.5s;
+}
+.inner .section2 img{
+    transition: 0.5s;
+    width: 0px;
+    transition: 0.5s;
+}
+@media(max-width:740px){
+    .inner{
+        width: calc(100vw - 89px);
+    }
+    .inner.active{
+        width: 90%;
+    }
+    .section1.active{
+        width: 100%;
+    }
+    .section2.active{
+        flex-direction: column;
+        width: 100%;
+    }
+    .inner .section2.active .postImage{
+        width: 100%;
+        height: 50%;
+        border-radius: 0px;
+    }
+    .section2.active .postdetails{
+        height: 40%;
+        width: 100%;
+        border: none;
+        border-top: 1px solid rgb(219, 219, 219);
+    }
+    .dark .section2.active .postdetails{
+        border: none;
+        border-top: 1px solid rgb(65, 65, 65);
+    }
+    .section2.active .description{
+        height: 30%;
+    }
+    .inner .section2.active img{
+        width: 100%;
+        border-radius: 0px;
+    }
+}
+@media(max-width:600px){
+    .newPost{
+        width: 90vw;
+        height: calc(100vh - 135px);
+    }
+    .inner{
+        width: 100%;
+        margin: 0px;
+        height: calc(100% - 36px);
+    }
+    .section2.active{
+        justify-content: space-between;
+        height: 100%;
+    }
+    .inner .section2.active .postImage{
+        height: 60%;
+        width: 100%;
+    }
+    .section2.active .postdetails{
+        height: 40%;
+    }
+}

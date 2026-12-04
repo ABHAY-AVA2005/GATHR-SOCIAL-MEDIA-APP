@@ -1,0 +1,21 @@
+.googleSignIn{
+    width: 268px;
+    min-height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.googleSignInButton{
+    width: 268px;
+    min-height: 40px;
+    display: flex;
+    justify-content: center;
+}
+.googleSignInStatus{
+    font-size: 12px;
+    text-align: center;
+}
+.googleSignIn.disabled{
+    opacity: 0.6;
+    pointer-events: none;
+}

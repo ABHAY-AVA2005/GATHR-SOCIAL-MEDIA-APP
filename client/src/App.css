@@ -1,0 +1,14 @@
+/* This file sets the app shell height and colors used by dark mode.
+   Centralizing these rules prevents page components from repeating them. */
+.App{
+    min-height: 100vh;
+}
+.App.dark{
+    background-color: #000000;
+    color: white;
+}
+.routeLoading{
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+}

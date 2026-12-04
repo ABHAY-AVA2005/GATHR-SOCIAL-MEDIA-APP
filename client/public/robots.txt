@@ -1,0 +1,4 @@
+# See the robots.txt reference for rules used by web crawlers, automated site readers.
+# The empty Disallow value below tells those crawlers that no page is blocked.
+User-agent: *
+Disallow:

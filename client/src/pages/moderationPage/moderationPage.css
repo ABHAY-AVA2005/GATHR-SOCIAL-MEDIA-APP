@@ -1,0 +1,122 @@
+.moderationPage{
+    display: flex;
+    min-height: 100vh;
+}
+.moderationContent{
+    width: min(850px, calc(100% - 300px));
+    margin: 30px auto;
+}
+.moderationContent h1,
+.moderationContent h2{
+    margin-top: 0;
+}
+.analyticsSummary{
+    margin: 24px 0;
+    padding: 18px;
+    border: 1px solid #c9c9c9;
+    border-radius: 12px;
+}
+.analyticsSummary ul{
+    padding-left: 20px;
+    text-transform: capitalize;
+}
+.moderationReports{
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+.moderationReport{
+    padding: 18px;
+    border: 1px solid #c9c9c9;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+.moderationReport h2{
+    text-transform: capitalize;
+}
+.moderationReport p{
+    margin: 8px 0;
+}
+.moderationActions{
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+.aiTriage{
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid #c9c9c9;
+    border-radius: 10px;
+}
+.aiTriage > p{
+    color: #777;
+    font-size: 13px;
+}
+.dark .aiTriage > p{
+    color: #aaa;
+}
+.aiTriage button{
+    padding: 7px 12px;
+    border: 1px solid #168fc0;
+    border-radius: 7px;
+    background: transparent;
+    color: #168fc0;
+    cursor: pointer;
+    font: inherit;
+}
+.aiTriage button:disabled{
+    opacity: .6;
+    cursor: wait;
+}
+.aiTriageResult{
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #c9c9c9;
+}
+.aiTriageResult p{
+    margin: 6px 0;
+}
+.dark .aiTriage{
+    border-color: #444;
+}
+.dark .aiTriageResult{
+    border-top-color: #444;
+}
+.moderationActions button{
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #e8e8e8;
+    color: #161616;
+    cursor: pointer;
+    font: inherit;
+}
+.moderationActions button:focus-visible{
+    outline: 2px solid #168fc0;
+    outline-offset: 2px;
+}
+.dark .moderationReport{
+    border-color: #444;
+}
+.dark .analyticsSummary{
+    border-color: #444;
+}
+.dark .moderationActions button{
+    background: #333;
+    color: white;
+}
+@media(max-width: 900px){
+    .moderationContent{
+        width: calc(100% - 100px);
+        margin-left: 78px;
+    }
+}
+@media(max-width: 600px){
+    .moderationPage{
+        flex-direction: column;
+    }
+    .moderationContent{
+        width: calc(100% - 32px);
+        margin: 24px 16px 80px;
+    }
+}

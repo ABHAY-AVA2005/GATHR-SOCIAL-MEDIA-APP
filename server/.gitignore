@@ -1,0 +1,4 @@
+# Excludes local secrets and installed packages from Git, the project's version tracker.
+# These files vary by machine and can be restored or configured separately.
+.env
+/node_modules

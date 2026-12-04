@@ -1,0 +1,50 @@
+.translationControl{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+}
+.translationControl .srOnly{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.translationControl select,
+.translationControl button{
+    padding: 5px 8px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+}
+.translationControl button{
+    cursor: pointer;
+}
+.translationControl button:disabled{
+    cursor: wait;
+    opacity: 0.6;
+}
+.translationControl small{
+    flex-basis: 100%;
+    color: #777;
+    font-size: 11px;
+}
+.dark .translationControl small{
+    color: #aaa;
+}
+.translationControl .translationResult{
+    flex-basis: 100%;
+    margin: 4px 0;
+    padding: 8px;
+    border-left: 2px solid #168fc0;
+    white-space: pre-wrap;
+}
