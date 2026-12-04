@@ -1,3 +1,5 @@
+// Stores event type and related IDs without duplicating message or post content.
+// Recipient indexes support inbox ordering and unread-count queries.
 import mongoose from "mongoose";
 
 const NotificationSchema = new mongoose.Schema({

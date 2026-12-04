@@ -1,3 +1,5 @@
+// Enforces mutual-follow and block rules for every message or conversation lookup.
+// Conversation summaries and unread counts are derived from message records without relaxing those checks.
 import mongoose from "mongoose";
 import { Message } from "../models/Message.js";
 import { Notification } from "../models/Notification.js";
@@ -23,6 +25,8 @@ const getMutualFollower = async (viewerId, otherUserId, res) => {
         includesId(otherUser.blockedUsers, viewerId);
     const mutualFollow = includesId(viewer.followings, otherUserId) &&
         includesId(otherUser.followings, viewerId);
+    // Both sides must follow each other, and a block by either side always takes precedence.
+    // This check runs before returning or creating any conversation content.
     if (blocked || !mutualFollow) {
         res.status(403).json({ message: "Messaging is available to mutual followers only." });
         return null;
@@ -60,6 +64,8 @@ export const getConversationsController = async (req, res) => {
             ]),
         ]);
         const latestByUser = new Map();
+        // Results are newest-first, so the first message encountered is each conversation's latest.
+        // The map prevents older messages from overwriting that preview.
         recentMessages.forEach((message) => {
             const otherId = String(message.sender) === String(viewerId) ? message.recipient : message.sender;
             if (!latestByUser.has(String(otherId))) {

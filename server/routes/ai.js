@@ -1,3 +1,5 @@
+// Requires authentication for all Gemini actions, with an additional moderator gate for report triage.
+// Only authorized moderators can request report-specific AI analysis.
 import express from "express";
 import { geminiTaskController, triageReportController } from "../controllers/aiController.js";
 import { requireModerator } from "../middleware/requireModerator.js";

@@ -1,3 +1,5 @@
+// Loads Google Identity Services only for the sign-in screen and renders Google's hosted button.
+// The returned ID token is sent to GATHR's server for signature and audience verification.
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import "./googleSignInButton.css";
@@ -10,6 +12,8 @@ const loadGoogleIdentityServices = () => {
     }
 
     if (!googleScriptPromise) {
+        // Share one pending script request across React mounts to avoid duplicate SDK tags.
+        // A network failure clears the promise so a later render can retry loading the SDK.
         googleScriptPromise = new Promise((resolve, reject) => {
             const script = document.createElement("script");
             script.src = "https://accounts.google.com/gsi/client";
@@ -41,6 +45,8 @@ export default function GoogleSignInButton({ mode, onCredential, onError, disabl
     useEffect(() => {
         let isActive = true;
 
+        // The client ID is public configuration; only the backend decides whether the credential is trusted.
+        // Ignore late configuration and Google callbacks after this button has unmounted.
         const initializeGoogleSignIn = async () => {
             try {
                 const configResponse = await axios.get(

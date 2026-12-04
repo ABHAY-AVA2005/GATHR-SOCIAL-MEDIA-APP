@@ -1,3 +1,5 @@
+// Keeps the Gemini API key server-side and requests bounded JSON output for each task.
+// Image requests are restricted to HTTPS Cloudinary assets with redirects disabled and a 5 MB cap.
 const GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_MODEL = "gemini-4-neon";
 const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024;
@@ -94,6 +96,8 @@ const readBoundedBody = async (response) => {
         if (done) break;
         size += value.byteLength;
         if (size > IMAGE_LIMIT_BYTES) {
+            // Cancel as soon as the cap is crossed rather than buffering the rest of an oversized image.
+            // This also stops the remote response stream before its remaining bytes are downloaded.
             await reader.cancel();
             throw new AIInputError("Images must be 5 MB or smaller for alt-text suggestions.");
         }

@@ -1,3 +1,5 @@
+// Loads private conversations and message threads, then polls them while this page is active.
+// Gemini reply suggestions use only the member's draft and never receive conversation history.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
@@ -49,6 +51,7 @@ export default function MessagesPage() {
             } catch (requestError) {
                 if (!cancelled) setError(requestError.response?.data?.message || "Unable to load conversations.");
             }
+            // Schedule the next request only after this one settles, avoiding overlapping polls.
             if (!cancelled) timer = setTimeout(pollConversations, 15000);
         };
         pollConversations();
@@ -107,11 +110,15 @@ export default function MessagesPage() {
             } catch (requestError) {
                 if (!cancelled) {
                     setError(requestError.response?.data?.message || "Unable to load this conversation.");
+                    // Stop retrying when access is denied or the conversation no longer exists.
+                    // Other failures may be temporary, so the poll loop retries them.
                     shouldRetry = ![400, 403, 404].includes(requestError.response?.status);
                 }
             } finally {
                 if (!cancelled) setLoadingMessages(false);
             }
+            // Schedule another poll only after this request settles, and only while this thread is active.
+            // Cleanup flips the flag so navigation cannot cause stale updates or orphaned timers.
             if (!cancelled && shouldRetry) timer = setTimeout(pollMessages, 4000);
         };
         pollMessages();

@@ -1,3 +1,5 @@
+// Verifies Google's signed identity token and matches its verified email to an existing GATHR account.
+// It never creates accounts; a trusted Google email may satisfy GATHR's existing email-verification state.
 import { User } from "../models/User.js";
 import { buildAuthenticatedUserDetails } from "./authController.js";
 import { sendToken } from "../utils/jwtToken.js";
@@ -22,6 +24,8 @@ export const googleLoginController = async (req, res) => {
 
     let payload;
     try {
+        // The configured client ID is the expected token audience, preventing cross-app token reuse.
+        // Google-auth-library also verifies the signature and expiry against Google's signing keys.
         const ticket = await verifyGoogleIdToken(credential, clientId);
         payload = ticket.getPayload();
     } catch {
@@ -39,6 +43,8 @@ export const googleLoginController = async (req, res) => {
         }
 
         if (!user.isVerified) {
+            // Google has already confirmed control of this exact verified email address.
+            // Marking the existing GATHR account verified avoids a second email challenge.
             user.isVerified = true;
             await user.save();
         }

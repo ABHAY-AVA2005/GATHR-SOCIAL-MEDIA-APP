@@ -1,3 +1,5 @@
+// Provides authenticated block, mute, and report actions for another member or their post.
+// The report dialog traps keyboard focus while open and restores it when dismissed.
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
@@ -41,6 +43,8 @@ export default function SafetyActions({ userId, postId, initialBlocked = false, 
         const first = focusable?.[0];
         const last = focusable?.[focusable.length - 1];
         first?.focus();
+        // Keep Tab navigation inside the modal and let Escape dismiss it.
+        // The cleanup removes the listener and returns focus to the report trigger.
         const trapFocus = (event) => {
             if (event.key === "Escape") {
                 setReportOpen(false);

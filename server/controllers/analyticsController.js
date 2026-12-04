@@ -1,3 +1,5 @@
+// Records allowlisted event totals only after checking the member's current consent setting.
+// Moderator summaries aggregate across accounts and never return user IDs or event payloads.
 import { AnalyticsDaily } from "../models/AnalyticsDaily.js";
 import { User } from "../models/User.js";
 
@@ -32,6 +34,8 @@ export const recordAnalyticsEventController = async (req, res) => {
         try {
             await increment();
         } catch (error) {
+            // Two requests can race to create the same unique day/event aggregate during an upsert.
+            // Retry only that duplicate-key case; all other database errors remain visible.
             if (error.code !== 11000) throw error;
             await increment();
         }

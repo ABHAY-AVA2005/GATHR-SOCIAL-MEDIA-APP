@@ -1,3 +1,5 @@
+// Sends gathering details to Gemini only when the member submits the planner form.
+// Reusing a plan pre-fills the post composer; it never creates or publishes a post automatically.
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -32,6 +34,8 @@ export default function GatheringPlannerPage() {
     };
 
     const useInPost = () => {
+        // Keep the generated caption within the existing post limit before opening the composer.
+        // Carry over the chosen place as form state; this action does not publish anything.
         const caption = `${plan.title}\n${plan.plan.map((item) => `• ${item}`).join("\n")}`.slice(0, 500);
         navigate("/newpost", {
             state: {

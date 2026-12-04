@@ -1,3 +1,5 @@
+// Builds a member's inbox from event records while hiding actors they blocked or muted.
+// Notification records contain event references, not copied message bodies.
 import { Notification } from "../models/Notification.js";
 import { User } from "../models/User.js";
 
@@ -8,6 +10,8 @@ export const getNotificationsController = async (req, res) => {
             return res.status(404).json({ message: "User not found." });
         }
         const hiddenActors = [...(user.blockedUsers || []), ...(user.mutedUsers || [])];
+        // Apply one visibility filter to both rows and unread totals.
+        // Otherwise hidden blocked/muted actors could inflate the displayed unread count.
         const [notifications, unreadCount] = await Promise.all([
             Notification.find({ recipient: req.user.id, actor: { $nin: hiddenActors } })
                 .sort({ createdAt: -1 })

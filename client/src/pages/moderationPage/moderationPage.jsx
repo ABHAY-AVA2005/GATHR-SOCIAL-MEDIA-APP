@@ -1,3 +1,5 @@
+// Loads the moderator queue and anonymous analytics through protected server routes.
+// AI triage remains advisory; a moderator must explicitly resolve every report.
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
@@ -72,6 +74,7 @@ export default function ModerationPage() {
     };
 
     const suggestTriage = async (reportId) => {
+        // The server sends only this pending report's details after the moderator requests a suggestion.
         setTriageLoadingId(reportId);
         setTriageError("");
         try {

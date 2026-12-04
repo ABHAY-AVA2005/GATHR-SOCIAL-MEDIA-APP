@@ -1,3 +1,5 @@
+// Refreshes the signed-in member's inbox and marks returned notifications as read.
+// Follow requests remain explicit actions; opening a notification only navigates to its target.
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -36,6 +38,8 @@ export default function NotificationsPage() {
                     setNotifications(response.data.notifications);
                     setError("");
                     if (response.data.unreadCount > 0) {
+                        // Persist the read state first so it remains consistent across devices.
+                        // Then mirror that server result locally without waiting for another poll.
                         await axios.patch(`${process.env.REACT_APP_SERVER}/notifications/read`, null, {
                             headers: { Authorization: `GATHR ${token}` },
                         });

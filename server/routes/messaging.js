@@ -1,3 +1,5 @@
+// Requires an authenticated member for conversations, messages, and notification operations.
+// Mutual-follow, block, and recipient ownership checks are enforced again in the controllers.
 import express from "express";
 import { getConversationsController, getMessagesController, sendMessageController } from "../controllers/messagingController.js";
 import { getNotificationsController, markNotificationsReadController } from "../controllers/notificationController.js";

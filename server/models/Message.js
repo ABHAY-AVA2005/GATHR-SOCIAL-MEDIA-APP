@@ -1,3 +1,5 @@
+// Stores direct message content with sender/recipient references and a bounded text length.
+// Mutual-follow and block authorization is enforced by the messaging controller on every request.
 import mongoose from "mongoose";
 
 const MessageSchema = new mongoose.Schema({

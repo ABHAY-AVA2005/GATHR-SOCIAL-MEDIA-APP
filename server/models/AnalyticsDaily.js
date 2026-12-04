@@ -1,3 +1,5 @@
+// Stores anonymous daily counters instead of account-level activity records.
+// The TTL index automatically removes aggregates older than 90 days.
 import mongoose from "mongoose";
 
 const AnalyticsDailySchema = new mongoose.Schema({

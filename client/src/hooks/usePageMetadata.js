@@ -1,3 +1,5 @@
+// Updates search and social-preview metadata as routes change in the single-page app.
+// Private or non-indexable routes receive neutral metadata and have canonical URLs removed.
 import { useEffect } from "react";
 
 const defaultTitle = "GATHR — Share moments and stay connected";
@@ -59,6 +61,8 @@ export default function usePageMetadata({
             canonical.href = canonicalUrl;
             setMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl);
         } else {
+            // Only public, indexable pages should advertise a canonical URL to search engines.
+            // Removing the tag on other routes prevents stale public metadata from carrying over.
             canonical?.remove();
             removeMeta('meta[property="og:url"]');
         }
@@ -72,6 +76,8 @@ export default function usePageMetadata({
         }
 
         return () => {
+            // Restore neutral metadata as the route unmounts so page-specific details do not linger.
+            // The next route's effect then installs its own title, description, and social tags.
             document.title = defaultTitle;
             setMeta('meta[name="description"]', "name", "description", defaultDescription);
             removeMeta('meta[name="robots"]');

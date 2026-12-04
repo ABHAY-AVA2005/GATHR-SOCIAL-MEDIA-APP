@@ -1,3 +1,5 @@
+// Accepts and validates member reports, then exposes pending reports for human review.
+// Duplicate pending reports are rejected; AI assistance never changes a report's status.
 import mongoose from "mongoose";
 import { Post } from "../models/Post.js";
 import { Report } from "../models/Report.js";
@@ -47,6 +49,8 @@ export const createReportController = async (req, res) => {
             reportedPost: postId || null,
             status: "pending",
         }).select("_id");
+        // Prevent repeated submissions for the same reporter/content pair while review is pending.
+        // Once the report is resolved, a new report can be submitted if the issue persists.
         if (existingReport) {
             return res.status(409).json({ message: "You already reported this content." });
         }

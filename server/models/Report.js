@@ -1,3 +1,5 @@
+// Tracks member reports from submission through moderator review or dismissal.
+// AI suggestions are not persisted as decisions; only explicit moderator actions change status.
 import mongoose from "mongoose";
 
 const ReportSchema = new mongoose.Schema({
