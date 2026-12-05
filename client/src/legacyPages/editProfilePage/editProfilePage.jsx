@@ -1,7 +1,6 @@
 // Saves account details and handles profile-picture changes through separate requests.
 // Separate requests let the server validate text fields and image addresses independently.
 import React, { useState } from "react";
-import './editProfilePage.css'
 import NavBar from "../../components/navBar/navBar";
 import { useSelector,useDispatch } from "react-redux";
 import { setLogin } from "../../Redux/reducer";

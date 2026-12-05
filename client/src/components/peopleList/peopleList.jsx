@@ -1,8 +1,7 @@
 // Shows each person's picture, username, and display name in a vertical list.
 // Reusing the list keeps follower and following pages consistent.
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import './peopleList.css';
+import { useNavigate } from "../../hooks/useAppNavigation";
 
 export default function PeopleList(props){
     const people = props.people;

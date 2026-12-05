@@ -14,6 +14,7 @@
 # Ignore the generated production bundle, the browser-ready output from a build.
 # The build tool can recreate this folder from the editable source files.
 /build
+/.next
 
 # Ignore files created by operating systems and local environment settings.
 # These vary between developers and are not required to build the app.

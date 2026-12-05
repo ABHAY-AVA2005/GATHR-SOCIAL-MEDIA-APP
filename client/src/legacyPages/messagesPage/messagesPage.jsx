@@ -2,16 +2,15 @@
 // Gemini reply suggestions use only the member's draft and never receive conversation history.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useAppParams } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
 import NavBar from "../../components/navBar/navBar";
-import "./messagesPage.css";
 import trackAnalyticsEvent from "../../utils/trackAnalyticsEvent";
 import geminiRequest from "../../utils/geminiRequest";
 import TranslationControl from "../../components/translationControl/translationControl";
 
 export default function MessagesPage() {
-    const { userId: selectedUserId } = useParams();
+    const { userId: selectedUserId } = useAppParams();
     const user = useSelector((state) => state.user);
     const token = useSelector((state) => state.token);
     const navigate = useNavigate();

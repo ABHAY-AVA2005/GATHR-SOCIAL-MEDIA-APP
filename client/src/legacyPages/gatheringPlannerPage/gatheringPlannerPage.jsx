@@ -1,11 +1,10 @@
 // Sends gathering details to Gemini only when the member submits the planner form.
 // Reusing a plan pre-fills the post composer; it never creates or publishes a post automatically.
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
 import NavBar from "../../components/navBar/navBar";
 import geminiRequest from "../../utils/geminiRequest";
-import "./gatheringPlannerPage.css";
 
 export default function GatheringPlannerPage() {
     const token = useSelector((state) => state.token);

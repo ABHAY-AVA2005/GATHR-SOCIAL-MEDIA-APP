@@ -81,6 +81,10 @@ app.use(morgan("common", {
 }));
 app.use(cookieParser());
 
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
 app.use(["/login", "/register"], authRateLimit);
 app.use("/auth/google", (req, res, next) => {
     if (req.method === "POST") {

@@ -2,9 +2,8 @@
 // Clear results when the source or language changes so an old translation is never mislabeled.
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
 import geminiRequest from "../../utils/geminiRequest";
-import "./translationControl.css";
 
 const languages = [
     { name: "English", code: "en" },

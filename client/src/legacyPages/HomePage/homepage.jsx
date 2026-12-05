@@ -3,7 +3,6 @@
 import React, { useEffect } from "react";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import "./homepage.css";
 import NavBar from "../../components/navBar/navBar";
 import Post from "../../components/post/post";
 import axios from 'axios'

@@ -2,10 +2,9 @@
 // Follow requests remain explicit actions; opening a notification only navigates to its target.
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
 import NavBar from "../../components/navBar/navBar";
-import "./notificationsPage.css";
 import trackAnalyticsEvent from "../../utils/trackAnalyticsEvent";
 
 const notificationText = {

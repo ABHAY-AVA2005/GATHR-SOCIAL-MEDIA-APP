@@ -1,8 +1,7 @@
 // Converts server-provided dates into short labels such as minutes or days ago.
 // One formatter keeps the time display consistent on posts and their comments.
 import React, { useEffect, useState } from "react";
-import "./post.css"
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import Comments from "../comments/comments";

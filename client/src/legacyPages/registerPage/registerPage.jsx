@@ -1,10 +1,8 @@
 // Checks registration details, optionally uploads a picture, and requests email confirmation.
 // Uploading the picture separately keeps its file data out of the account request.
 import React, { useState } from "react";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
-import "../loginPage/loginPage.css";
-import "./registerPage.css"
 import InputContainer from "../../components/inputContainer/inputContainer";
 import FileInput from "../../components/inputContainer/fileInput";
 import ThemeSwitch from "../../components/themeSwitch/themeSwitch";

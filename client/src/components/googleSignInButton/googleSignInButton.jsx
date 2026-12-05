@@ -2,7 +2,6 @@
 // The returned ID token is sent to GATHR's server for signature and audience verification.
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import "./googleSignInButton.css";
 
 let googleScriptPromise;
 

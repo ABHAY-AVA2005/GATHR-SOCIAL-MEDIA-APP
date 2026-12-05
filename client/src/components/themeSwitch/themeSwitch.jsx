@@ -3,7 +3,6 @@
 import React from "react";
 import { useDispatch,useSelector } from "react-redux";
 import { setMode } from "../../Redux/reducer";
-import './themeSwitch.css'
 export default function ThemeSwitch(){
     const dispatch = useDispatch();
     const mode = useSelector((state)=>state.mode);

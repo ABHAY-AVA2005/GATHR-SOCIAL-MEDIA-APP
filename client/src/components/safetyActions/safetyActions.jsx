@@ -3,8 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import "./safetyActions.css";
+import { useNavigate } from "../../hooks/useAppNavigation";
 
 const categories = [
     ["spam", "Spam"],

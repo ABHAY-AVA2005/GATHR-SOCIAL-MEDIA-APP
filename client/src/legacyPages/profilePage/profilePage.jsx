@@ -1,10 +1,9 @@
 // Shows the account owner's profile or a visitor's view using server visibility data.
 // This hides private posts unless the current viewer has permission to see them.
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useAppParams } from "../../hooks/useAppNavigation";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
-import './profilePage.css';
 import NavBar from "../../components/navBar/navBar";
 import { setLogin } from "../../Redux/reducer";
 import PostsGrid from "../../components/postsGrid/postsgrid";
@@ -15,7 +14,7 @@ import trackAnalyticsEvent from "../../utils/trackAnalyticsEvent";
 export default function ProfilePage(){
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    const {username} = useParams();
+    const {username} = useAppParams();
     const user = useSelector((state)=>state.user);
     const token = useSelector((state)=>state.token);
     const [userProfile,setUserProfile] = useState(null);

@@ -1,11 +1,10 @@
 // Sends login details to the server and saves the returned user and login token.
 // The token is a server-issued code proving identity; Redux shares it across pages.
 import React, { useCallback, useRef, useState } from "react";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "../../hooks/useAppNavigation";
 import { useDispatch, useSelector } from "react-redux";
 import axios from 'axios';
 import { setLogin } from "../../Redux/reducer";
-import "./loginPage.css";
 import InputContainer from "../../components/inputContainer/inputContainer";
 import ThemeSwitch from "../../components/themeSwitch/themeSwitch";
 import GoogleSignInButton from "../../components/googleSignInButton/googleSignInButton";

@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import NavBar from "../../components/navBar/navBar";
-import "./moderationPage.css";
 
 export default function ModerationPage() {
     const token = useSelector((state) => state.token);

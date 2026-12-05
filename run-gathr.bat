@@ -1,5 +1,5 @@
 @echo off
-rem Starts the local server and Vite, the tool that serves and builds the client app.
+rem Starts the local API and Next.js, the framework serving the client app.
 rem Separate terminal windows keep each development server's settings and output independent.
 setlocal
 
@@ -27,6 +27,6 @@ if exist "%ROOT%server\.env" (
   echo Backend not started: create server\.env with the required DB and SECRET settings.
 )
 
-start "GATHR Client" /D "%ROOT%client" cmd /k "set REACT_APP_SERVER=%API_URL%&& npm start"
+start "GATHR Client" /D "%ROOT%client" cmd /k "set NEXT_PUBLIC_SERVER_URL=%API_URL%&& npm run dev"
 
 endlocal

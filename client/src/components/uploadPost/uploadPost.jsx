@@ -2,11 +2,10 @@
 // The server stores the returned web address, so the image file bypasses the app server.
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import './uploadPost.css';
 import FileInput from "../inputContainer/fileInput";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
+import { useLocation } from "../../hooks/useAppNavigation";
 import NavBar from "../navBar/navBar";
 import trackAnalyticsEvent from "../../utils/trackAnalyticsEvent";
 import geminiRequest from "../../utils/geminiRequest";

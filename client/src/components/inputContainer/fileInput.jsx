@@ -2,7 +2,6 @@
 // Reusing it keeps image selection consistent on registration and post forms.
 import React from "react";
 import InputContainer from "./inputContainer";
-import './fileInput.css'
 export default function FileInput(props){
     return(
         <div className="fileInput">

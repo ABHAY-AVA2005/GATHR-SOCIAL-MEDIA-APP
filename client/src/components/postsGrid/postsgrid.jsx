@@ -1,8 +1,7 @@
 // Shows profile posts as square thumbnails that open the selected post.
 // This compact grid lets visitors scan a profile without opening each post.
 import React, { useState } from "react";
-import './postsgrid.css';
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
 
 export default function PostsGrid(props){
     const [hoveredPost, setHoveredPost] = useState(null);

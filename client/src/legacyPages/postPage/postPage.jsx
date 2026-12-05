@@ -3,14 +3,13 @@
 import React, { useState, useEffect } from "react";
 import axios from 'axios';
 import Post from "../../components/post/post";
-import { useParams } from "react-router-dom";
+import { useAppParams } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
 import NavBar from "../../components/navBar/navBar";
-import './postPage.css';
 import usePageMetadata from "../../hooks/usePageMetadata";
 export default function PostPage(){
     const [post, setPost] = useState(null);
-    const {postId} = useParams();
+    const {postId} = useAppParams();
     const token = useSelector((state)=>state.token);
     const [errorMessage, setErrorMessage] = useState("");
     useEffect(()=>{

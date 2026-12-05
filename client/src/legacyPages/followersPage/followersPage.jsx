@@ -1,16 +1,15 @@
 // Loads the selected account's followers or the accounts it follows.
 // The server checks private-list access so the browser cannot grant itself permission.
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useAppParams } from "../../hooks/useAppNavigation";
 import PeopleList from "../../components/peopleList/peopleList";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import NavBar from "../../components/navBar/navBar";
-import './followersPage.css'
 export default function FollowersPage(props){
     const [people, setPeople]=useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const {username} = useParams(); 
+    const {username} = useAppParams();
     const user = useSelector((state)=>state.user);
     const token = useSelector((state)=>state.token);
     const navigate = useNavigate();

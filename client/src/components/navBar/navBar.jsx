@@ -1,8 +1,7 @@
 // Shows page links, user search, and the signed-in user's profile shortcut.
 // Sharing this bar keeps navigation consistent as users move between pages.
 import React, { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "./navBar.css"
+import { useNavigate } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
 import ThemeSwitch from "../themeSwitch/themeSwitch";
 import axios from 'axios';

@@ -2,9 +2,8 @@
 // Keeping this panel separate lets post-list pages place it beside or below posts.
 import React, { useEffect, useState } from "react";
 import axios from 'axios';
-import "./recommendations.css";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../../hooks/useAppNavigation";
 function Recommendation(props){
     const navigate = useNavigate()
     return(
