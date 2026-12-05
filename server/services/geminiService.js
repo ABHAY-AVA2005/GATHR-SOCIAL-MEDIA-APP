@@ -1,7 +1,7 @@
 // Keeps the Gemini API key server-side and requests bounded JSON output for each task.
 // Image requests are restricted to HTTPS Cloudinary assets with redirects disabled and a 5 MB cap.
 const GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
-const DEFAULT_MODEL = "gemini-4-neon";
+const DEFAULT_MODEL = "gemini-2.5-flash";
 const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024;
 
 export class AIInputError extends Error {}

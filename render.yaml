@@ -20,6 +20,6 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-4-neon
+        value: gemini-2.5-flash
       - key: GATHR_MODERATOR_IDS
         sync: false
