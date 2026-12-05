@@ -31,6 +31,8 @@
     font-size: 13.33px;
 }
 .inputContainer input[type="date"]:focus~label,
+.inputContainer input[placeholder]:focus~label,
+.inputContainer input[placeholder]:not(:placeholder-shown)~label,
 .inputContainer input:valid~label {
     left: 0px;
     padding: 2px 8px;
@@ -54,6 +56,8 @@
     color: gray;
 }
 .dark .inputContainer input[type="date"]:focus~label,
+.dark .inputContainer input[placeholder]:focus~label,
+.dark .inputContainer input[placeholder]:not(:placeholder-shown)~label,
 .dark .inputContainer input:valid~label{
     background-color: rgb(32, 81, 100);
 }
