@@ -1,3 +1,5 @@
+// Maps Next.js catch-all URL segments to GATHR page components and enforces route access guards.
+// Preserves guest, member, and moderator redirects while delegating API authorization to Express.
 "use client";
 
 import { useEffect, type PropsWithChildren, type ReactNode } from "react";
@@ -6,7 +8,11 @@ import { useAppSelector } from "../src/Redux/store";
 import { RouteSegments } from "../src/hooks/routeContext";
 import LoginPage from "../src/legacyPages/loginPage/loginPage";
 import RegisterPage from "../src/legacyPages/registerPage/registerPage";
+import ForgotPasswordPage from "../src/legacyPages/forgotPasswordPage/forgotPasswordPage";
+import ResetPasswordPage from "../src/legacyPages/resetPasswordPage/resetPasswordPage";
+import VerifyEmailPage from "../src/legacyPages/verifyEmailPage/verifyEmailPage";
 import HomePage from "../src/legacyPages/HomePage/homepage";
+import ExplorePage from "../src/legacyPages/explorePage/explorePage";
 import ProfilePage from "../src/legacyPages/profilePage/profilePage";
 import NewPost from "../src/components/uploadPost/uploadPost";
 import FollowersPage from "../src/legacyPages/followersPage/followersPage";
@@ -58,8 +64,18 @@ export default function LegacyRoute({ segments }: LegacyRouteProps) {
     access = "guest";
   } else if (path === "/signup") {
     page = <RegisterPage />;
+  } else if (path === "/forgot-password") {
+    page = <ForgotPasswordPage />;
+    access = "guest";
+  } else if (/^\/reset-password\/[^/]+\/[^/]+$/.test(path)) {
+    page = <ResetPasswordPage />;
+  } else if (/^\/users\/verify\/[^/]+\/[^/]+$/.test(path)) {
+    page = <VerifyEmailPage />;
   } else if (path === "/home") {
     page = <HomePage />;
+    access = "member";
+  } else if (path === "/explore") {
+    page = <ExplorePage />;
     access = "member";
   } else if (path === "/newpost") {
     page = <NewPost />;

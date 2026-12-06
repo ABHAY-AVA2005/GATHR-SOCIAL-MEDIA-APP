@@ -1,6 +1,7 @@
 // Handles posts, the feed (a stream of recent posts), comments, likes, and deletion.
 // Shared privacy checks prevent one action from exposing data that another action hides.
 import { Post, Comment } from "../models/Post.js";
+import { invalidateCachePrefix, getCached, setCached } from "../utils/cacheService.js";
 import { User } from "../models/User.js";
 import { Notification } from "../models/Notification.js";
 import { createNotification } from "../utils/createNotification.js";
@@ -119,6 +120,102 @@ export const deletePostController = async (req, res) => {
         return res.status(200).json({ message: "Post deleted successfully" });
     } catch (err) {
         return res.status(500).json({ message: "Unable to delete post." });
+    }
+};
+
+export const searchPostsController = async (req, res) => {
+    try {
+        const rawQuery = typeof req.params.query === "string" ? req.params.query.trim() : "";
+        if (!rawQuery || rawQuery.length > 50) {
+            return res.status(400).json({ message: "Search query must be 1 to 50 characters." });
+        }
+        const viewer = await User.findById(req.user.id).select("blockedUsers mutedUsers followings").lean();
+        if (!viewer) {
+            return res.status(404).json({ message: "User not found." });
+        }
+        const excludedIds = new Set([
+            ...(viewer.blockedUsers || []).map(String),
+            ...(viewer.mutedUsers || []).map(String),
+        ]);
+        const publicUsers = await User.find({ isPrivate: false }).select("_id").lean();
+        const allowedAuthorIds = new Set(
+            publicUsers.map((u) => String(u._id)).filter((id) => !excludedIds.has(id))
+        );
+        for (const followedId of viewer.followings || []) {
+            const id = String(followedId);
+            if (!excludedIds.has(id)) {
+                allowedAuthorIds.add(id);
+            }
+        }
+        allowedAuthorIds.add(String(req.user.id));
+
+        const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(escaped, "i");
+        const posts = await Post.find({
+            userId: { $in: Array.from(allowedAuthorIds) },
+            $or: [{ desc: regex }, { location: regex }],
+        })
+            .sort({ createdAt: -1 })
+            .limit(20)
+            .lean();
+        return res.status(200).json(posts);
+    } catch {
+        return res.status(500).json({ message: "Unable to search posts." });
+    }
+};
+
+export const getExploreController = async (req, res) => {
+    try {
+        const usePagination = req.query.limit !== undefined || req.query.cursor !== undefined;
+        const limit = Math.min(Math.max(Number(req.query.limit) || 12, 1), 36);
+        const cursorDate = req.query.cursor ? new Date(String(req.query.cursor)) : null;
+        if (req.query.cursor && (!cursorDate || !Number.isFinite(cursorDate.getTime()))) {
+            return res.status(400).json({ message: "Invalid pagination cursor." });
+        }
+
+        const cacheKey = `explore:${req.user.id}:${cursorDate ? cursorDate.toISOString() : "head"}:${limit}`;
+        const cached = getCached(cacheKey);
+        if (cached) {
+            return res.status(200).json(usePagination ? cached : cached.posts);
+        }
+
+        const viewer = await User.findById(req.user.id).select("blockedUsers mutedUsers followings").lean();
+        if (!viewer) {
+            return res.status(404).json({ message: "User not found." });
+        }
+        const excludedIds = new Set([
+            ...(viewer.blockedUsers || []).map(String),
+            ...(viewer.mutedUsers || []).map(String),
+        ]);
+        const publicUsers = await User.find({ isPrivate: false }).select("_id").lean();
+        const allowedAuthorIds = new Set(
+            publicUsers.map((u) => String(u._id)).filter((id) => !excludedIds.has(id))
+        );
+        for (const followedId of viewer.followings || []) {
+            const id = String(followedId);
+            if (!excludedIds.has(id)) {
+                allowedAuthorIds.add(id);
+            }
+        }
+        allowedAuthorIds.add(String(req.user.id));
+
+        const query = { userId: { $in: Array.from(allowedAuthorIds) } };
+        if (cursorDate) {
+            query.createdAt = { $lt: cursorDate };
+        }
+        const rows = await Post.find(query)
+            .sort({ createdAt: -1 })
+            .limit(limit + 1)
+            .lean();
+        const hasMore = rows.length > limit;
+        const posts = hasMore ? rows.slice(0, limit) : rows;
+        const nextCursor = hasMore && posts.length > 0 ? posts[posts.length - 1].createdAt : null;
+        const payload = { posts, nextCursor };
+
+        setCached(cacheKey, payload, 20000);
+        return res.status(200).json(usePagination ? payload : posts);
+    } catch {
+        return res.status(500).json({ message: "Unable to load explore posts." });
     }
 };
 

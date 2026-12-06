@@ -1,3 +1,5 @@
+// Initializes the client-side Redux store and PersistGate wrapper for Next.js App Router pages.
+// Ensures persisted auth and theme state rehydrate before rendering protected routes.
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";

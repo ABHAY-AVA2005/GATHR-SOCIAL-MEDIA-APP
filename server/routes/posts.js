@@ -4,13 +4,15 @@ import express from "express";
 import { 
     commentPostController, createPostController, 
     deletePostController, getCommentsController, 
-    getFeedController, getPostController, getUserPostsController, 
+    getFeedController, getExploreController, searchPostsController, getPostController, getUserPostsController, 
     likePostController 
 } from "../controllers/postController.js";
 
 import { optionalVerifyToken, verifyToken } from "../middleware/verifyToken.js";
 export const postRoutes = express.Router();
 postRoutes.get("/feed",verifyToken, getFeedController);
+postRoutes.get("/explore",verifyToken, getExploreController);
+postRoutes.get("/searchposts/:query",verifyToken, searchPostsController);
 postRoutes.get("/:userId/posts",optionalVerifyToken,getUserPostsController);
 postRoutes.get("/:postId", optionalVerifyToken, getPostController);
 postRoutes.get("/:id/comments",verifyToken,getCommentsController);

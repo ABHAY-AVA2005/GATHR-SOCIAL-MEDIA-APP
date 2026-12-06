@@ -1,3 +1,5 @@
+// Provides a React context holding the active Next.js catch-all URL segments.
+// Allows nested page components to read dynamic route parameters without prop drilling.
 "use client";
 
 import { createContext } from "react";

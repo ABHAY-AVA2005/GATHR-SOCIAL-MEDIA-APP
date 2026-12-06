@@ -1,3 +1,5 @@
+/* Styles the Google Sign-In button container, divider, and unavailable-state notice.
+   Keeps OAuth controls aligned with the 268px login form column on desktop and mobile. */
 .googleSignIn{
     width: 268px;
     min-height: 40px;

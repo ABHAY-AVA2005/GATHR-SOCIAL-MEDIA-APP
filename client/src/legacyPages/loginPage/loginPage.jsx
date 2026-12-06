@@ -109,6 +109,7 @@ export default function LoginPage(){
                     <form className="loginForm" onSubmit={handleSignInSubmission}>
                         <InputContainer type="email" label="Email" inputProps={{ autoComplete: "email", name: "email" }} onChange = {(e)=>setSignInValues((prev)=>({...prev,email: e.target.value.toLowerCase()}))}/>
                         <InputContainer type="password" label="Password" inputProps={{ autoComplete: "current-password", name: "password" }} onChange = {(e)=>setSignInValues((prev)=>({...prev,password: e.target.value}))}/>
+                        <button type="button" className="forgotPasswordLink" onClick={()=>{navigate("/forgot-password")}}>Forgot password?</button>
                         <b role="alert">{errorMsg}</b>
                         {
                             loading ?  <button type="submit" disabled><img src={mode==="light"?"/assets/loading light.gif":"/assets/loading dark.gif"} 

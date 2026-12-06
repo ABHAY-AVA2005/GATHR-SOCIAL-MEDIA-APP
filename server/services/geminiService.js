@@ -3,6 +3,7 @@
 const GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_MODEL = "gemini-2.5-flash";
 const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024;
+const VIDEO_LIMIT_BYTES = 15 * 1024 * 1024;
 
 export class AIInputError extends Error {}
 export class GeminiUnavailableError extends Error {}
@@ -84,10 +85,14 @@ export const generateGeminiJson = async (instruction, input, image) => {
     }
 };
 
-const readBoundedBody = async (response) => {
+const readBoundedBody = async (response, maxBytes = IMAGE_LIMIT_BYTES) => {
     const reader = response.body?.getReader();
     if (!reader) {
-        throw new GeminiUnavailableError("The selected image could not be read.");
+        const buffer = Buffer.from(await response.arrayBuffer());
+        if (buffer.byteLength > maxBytes) {
+            throw new AIInputError("Uploaded media exceeds the maximum allowed size.");
+        }
+        return buffer.toString("base64");
     }
     const chunks = [];
     let size = 0;
@@ -95,26 +100,27 @@ const readBoundedBody = async (response) => {
         const { done, value } = await reader.read();
         if (done) break;
         size += value.byteLength;
-        if (size > IMAGE_LIMIT_BYTES) {
-            // Cancel as soon as the cap is crossed rather than buffering the rest of an oversized image.
-            // This also stops the remote response stream before its remaining bytes are downloaded.
+        if (size > maxBytes) {
+            // Cancel as soon as the cap is crossed rather than buffering the rest of an oversized file.
             await reader.cancel();
-            throw new AIInputError("Images must be 5 MB or smaller for alt-text suggestions.");
+            throw new AIInputError("Uploaded media exceeds the maximum allowed size.");
         }
         chunks.push(Buffer.from(value));
     }
     return Buffer.concat(chunks).toString("base64");
 };
 
-export const loadCloudinaryImage = async (imageUrl) => {
+export const loadCloudinaryMedia = async (mediaUrl, { allowVideo = true } = {}) => {
     let url;
     try {
-        url = new URL(imageUrl);
+        url = new URL(mediaUrl);
     } catch (error) {
-        throw new AIInputError("Choose a valid uploaded image.");
+        throw new AIInputError("Choose a valid uploaded media file.");
     }
 
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME || "dl5qnhrkx";
+    const isImagePath = url.pathname.startsWith(`/${cloudName}/image/upload/`);
+    const isVideoPath = allowVideo && url.pathname.startsWith(`/${cloudName}/video/upload/`);
     if (url.protocol !== "https:" ||
         url.hostname !== "res.cloudinary.com" ||
         url.username ||
@@ -122,8 +128,8 @@ export const loadCloudinaryImage = async (imageUrl) => {
         url.port ||
         url.search ||
         url.hash ||
-        !url.pathname.startsWith(`/${cloudName}/image/upload/`)) {
-        throw new AIInputError("Only GATHR-hosted images can be used for alt-text suggestions.");
+        (!isImagePath && !isVideoPath)) {
+        throw new AIInputError("Only GATHR-hosted media can be used for AI suggestions.");
     }
 
     let response;
@@ -131,22 +137,33 @@ export const loadCloudinaryImage = async (imageUrl) => {
         response = await fetch(url.toString(), {
             method: "GET",
             redirect: "error",
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(15000),
         });
     } catch (error) {
-        throw new GeminiUnavailableError("The uploaded image could not be loaded.");
+        throw new GeminiUnavailableError("The uploaded media could not be loaded.");
     }
     if (!response.ok) {
-        throw new GeminiUnavailableError("The uploaded image could not be loaded.");
+        throw new GeminiUnavailableError("The uploaded media could not be loaded.");
     }
     const mimeType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-    if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
-        throw new AIInputError("The uploaded image format is not supported for alt-text suggestions.");
+    const allowedImages = ["image/jpeg", "image/png", "image/webp"];
+    const allowedVideos = ["video/mp4", "video/webm", "video/quicktime"];
+    const isAllowedImage = allowedImages.includes(mimeType);
+    const isAllowedVideo = allowVideo && allowedVideos.includes(mimeType);
+    if (!isAllowedImage && !isAllowedVideo) {
+        throw new AIInputError("The uploaded media format is not supported for AI suggestions.");
     }
+    const maxBytes = isAllowedVideo ? VIDEO_LIMIT_BYTES : IMAGE_LIMIT_BYTES;
     const contentLength = Number(response.headers.get("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > IMAGE_LIMIT_BYTES) {
-        throw new AIInputError("Images must be 5 MB or smaller for alt-text suggestions.");
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+        throw new AIInputError(
+            isAllowedVideo
+                ? "Videos must be 15 MB or smaller for AI suggestions."
+                : "Images must be 5 MB or smaller for AI suggestions."
+        );
     }
-    const data = await readBoundedBody(response);
+    const data = await readBoundedBody(response, maxBytes);
     return { data, mimeType };
 };
+
+export const loadCloudinaryImage = (imageUrl) => loadCloudinaryMedia(imageUrl, { allowVideo: false });

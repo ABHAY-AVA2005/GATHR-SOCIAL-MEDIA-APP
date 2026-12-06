@@ -2,6 +2,7 @@
 // This compact grid lets visitors scan a profile without opening each post.
 import React, { useState } from "react";
 import { useNavigate } from "../../hooks/useAppNavigation";
+import isVideoMediaUrl from "../../utils/isVideoMediaUrl";
 
 export default function PostsGrid(props){
     const [hoveredPost, setHoveredPost] = useState(null);
@@ -22,7 +23,11 @@ export default function PostsGrid(props){
                     onBlur={() => setHoveredPost(null)}
                     onClick={() => navigate(`/posts/${post._id}`)}
                 >
-                    <img src={post.img} alt="" className="postPreview" loading="lazy" decoding="async"/>
+                    {isVideoMediaUrl(post.img) ? (
+                        <video src={post.img} muted playsInline preload="metadata" className="postPreview" />
+                    ) : (
+                        <img src={post.img} alt="" className="postPreview" loading="lazy" decoding="async"/>
+                    )}
                     {hoveredPost === index && (
                         <div className="likesPreview" aria-hidden="true">
                             <p>{Object.keys(post.likes || {}).length} <span className="material-symbols-outlined">favorite</span></p>

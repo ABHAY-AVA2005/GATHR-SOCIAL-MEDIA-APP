@@ -1,3 +1,5 @@
+/* Styles the AI gathering planner form, suggestion cards, and caption handoff controls.
+   Adapts spacing and card borders for both light and dark themes across screen sizes. */
 .gatheringPlannerPage{
     display: flex;
     min-height: 100vh;

@@ -2,10 +2,20 @@
    Centralizing these rules prevents page components from repeating them. */
 .App{
     min-height: 100vh;
+    background-color: #f8f9fa;
 }
 .App.dark{
-    background-color: #000000;
+    background-color: #0c1014;
     color: white;
+    color-scheme: dark;
+}
+.App.dark select{
+    color-scheme: dark;
+}
+.App.dark select,
+.App.dark select option{
+    background-color: #16181c;
+    color: #ffffff;
 }
 .routeLoading{
     display: grid;

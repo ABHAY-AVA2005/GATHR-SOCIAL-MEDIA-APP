@@ -1,3 +1,5 @@
+// Entry catch-all page component that extracts URL segments for LegacyRoute.
+// Supports all client-side routes under a single Next.js App Router dynamic segment.
 import { Suspense } from "react";
 import LegacyRoute from "../legacyRoute";
 

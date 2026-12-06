@@ -48,6 +48,9 @@ export const PostSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+PostSchema.index({ userId: 1, createdAt: -1 });
+PostSchema.index({ createdAt: -1 });
+
 export const Post = mongoose.model("Post", PostSchema);
 export const Comment = mongoose.model("Comment", CommentsSchema);
 

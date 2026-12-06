@@ -1,3 +1,5 @@
+/* Styles the moderator report queue, anonymous 30-day analytics cards, and Gemini triage panels.
+   Maintains clear status badges and readable action buttons in light and dark modes. */
 .moderationPage{
     display: flex;
     min-height: 100vh;

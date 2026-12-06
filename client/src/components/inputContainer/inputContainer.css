@@ -13,6 +13,44 @@
     margin: auto;
     border-radius: 10px;
 }
+.inputContainer input:not([type="file"]){
+    box-sizing: border-box;
+    width: 268px;
+    height: 38px;
+}
+.inputContainer--password input{
+    padding-right: 38px;
+}
+.inputContainer .passwordVisibilityToggle{
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    margin: 0;
+    transform: translateY(-50%);
+    color: gray;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.inputContainer .passwordVisibilityToggle:hover{
+    color: rgb(67, 184, 231);
+    background: transparent;
+}
+.inputContainer .passwordVisibilityToggle:focus-visible{
+    outline: 2px solid rgb(67, 184, 231);
+    outline-offset: 1px;
+}
+.inputContainer .passwordVisibilityToggle svg{
+    width: 18px;
+    height: 18px;
+}
 .inputContainer input:focus{
     outline: 1px solid rgb(67, 184, 231);
     border:1px solid rgb(67, 184, 231);
@@ -54,6 +92,16 @@
     background-color: rgb(19, 19, 19);
     border: 1px solid rgb(83, 83, 83);
     color: gray;
+}
+.dark .inputContainer .passwordVisibilityToggle{
+    color: #b8b8b8;
+}
+.dark .inputContainer .passwordVisibilityToggle:hover{
+    color: white;
+    background: transparent;
+}
+.dark .inputContainer .passwordVisibilityToggle:focus-visible{
+    outline-color: rgb(32, 81, 100);
 }
 .dark .inputContainer input[type="date"]:focus~label,
 .dark .inputContainer input[placeholder]:focus~label,

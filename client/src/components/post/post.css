@@ -162,12 +162,20 @@
 }
 .post .description{
     display: flex;
-    gap: 5px;
+    flex-direction: column;
+    gap: 6px;
+}
+.post .description .descriptionText{
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
 }
 .post .description .username{
     font-size: 14px;
-    font-weight: 500;
-    cursor:pointer;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 4px;
 }
 .post .viewCommentsDiv{
     display: flex;

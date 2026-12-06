@@ -7,6 +7,7 @@ import {
     generateGeminiJson,
     GeminiUnavailableError,
     loadCloudinaryImage,
+    loadCloudinaryMedia,
 } from "../services/geminiService.js";
 
 const MAX_TEXT_LENGTH = 2000;
@@ -40,9 +41,15 @@ const generateTaskResponse = async (task, body) => {
         if (!isStringWithin(caption, 500, { optional: true })) {
             throw new AIInputError("Caption drafts must be 500 characters or fewer.");
         }
+        const mediaUrl = body.mediaUrl || body.imageUrl;
+        const media = mediaUrl ? await loadCloudinaryMedia(mediaUrl) : null;
+        const prompt = media
+            ? "Analyze the uploaded image or video and write exactly three distinct, short, creative Instagram-style captions based on what is shown, each ending with exactly 5 relevant top trending hashtags. Match the requested tone. If a user draft is provided, incorporate its intent naturally. Keep each caption concise (under 240 characters) and engaging. Return {\"suggestions\":[\"...\",\"...\",\"...\"]}."
+            : "Create exactly three distinct, short, creative Instagram-style post caption suggestions, each ending with exactly 5 relevant top trending hashtags. Match the requested tone. Preserve the user's meaning. Return {\"suggestions\":[\"...\",\"...\",\"...\"]}.";
         const result = await generateGeminiJson(
-            "Create exactly three distinct social post caption suggestions. Match the requested tone. Preserve the user's meaning, do not add facts, hashtags, or locations that were not supplied. Return {\"suggestions\":[\"...\",\"...\",\"...\"]}.",
+            prompt,
             { draft: caption.trim(), tone },
+            media,
         );
         if (!validSuggestions(result?.suggestions)) {
             throw new GeminiUnavailableError("Gemini returned unusable caption suggestions.");

@@ -1,11 +1,15 @@
 // Handles account creation, email confirmation, sign-in, sign-out, and refreshing account details.
 // Keeping these account actions together makes the sign-in flow easier to follow.
 import bcrypt from "bcrypt";
+import mongoose from "mongoose";
 import { User } from "../models/User.js";
 import { isModeratorId } from "../utils/moderatorAccess.js";
 import { sendToken } from "../utils/jwtToken.js";
-import { hasEmailConfiguration, sendVerificationEmail } from "../utils/sendEmail.js";
-import Verification from "../models/EmailVerification.js";
+import { hasEmailConfiguration, sendPasswordResetEmail } from "../utils/sendEmail.js";
+import { isStrongPassword, PASSWORD_REQUIREMENTS_MESSAGE } from "../utils/passwordValidation.js";
+import { hashString } from "../utils/hashString.js";
+import { compareString } from "../utils/compareString.js";
+import PasswordReset from "../models/PasswordReset.js";
 export const registerController = async(req,res)=>{
     try{
         const {
@@ -21,23 +25,16 @@ export const registerController = async(req,res)=>{
         const normalizedUsername = typeof username === "string" ? username.trim().toLowerCase() : "";
         const normalizedFirstName = typeof firstName === "string" ? firstName.trim() : "";
         const normalizedLastName = typeof lastName === "string" ? lastName.trim() : "";
-        const validDate = new Date(date_of_birth);
+        const validDate = date_of_birth ? new Date(date_of_birth) : null;
         const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
         const validUsername = /^[a-z0-9_.]{5,20}$/.test(normalizedUsername);
-        const validPassword = typeof password === "string" && password.length >= 8 &&
-            /[A-Z]/.test(password) && /[a-z]/.test(password) &&
-            /[0-9]/.test(password) && /[!@#$%^&*]/.test(password);
+        const validPassword = isStrongPassword(password);
 
         if (!validEmail || normalizedEmail.length > 254 || !validUsername ||
             !validPassword || normalizedFirstName.length < 2 || normalizedFirstName.length > 50 ||
-            normalizedLastName.length > 50 || !Number.isFinite(validDate.getTime()) ||
-            validDate.getTime() >= Date.now()) {
+            normalizedLastName.length > 50 ||
+            (validDate && (!Number.isFinite(validDate.getTime()) || validDate.getTime() >= Date.now()))) {
             return res.status(400).json({ message: "Invalid registration details." });
-        }
-        if (!hasEmailConfiguration()) {
-            // Checks mail settings before saving an account that must be confirmed by email.
-            // This avoids leaving an unusable pending account when mail is unavailable.
-            return res.status(503).json({ message: "Email verification is not configured on this server." });
         }
 
         const resolvedProfilePhoto = profilePhoto
@@ -74,24 +71,14 @@ export const registerController = async(req,res)=>{
                 password: HashedPassword,
                 firstName: normalizedFirstName,
                 lastName: normalizedLastName,
-                date_of_birth,
-                profilePhoto: resolvedProfilePhoto
+                ...(validDate ? { date_of_birth: validDate } : {}),
+                profilePhoto: resolvedProfilePhoto,
+                isVerified: true
             });
-            const savedUser = await newUser.save();
-            try {
-                await sendVerificationEmail(savedUser);
-            } catch (error) {
-                // Removes the new account and confirmation code if the email cannot be sent.
-                // Rolling back both saved records lets the person retry registration cleanly.
-                await Promise.all([
-                    Verification.deleteMany({ userId: savedUser._id }),
-                    User.deleteOne({ _id: savedUser._id }),
-                ]);
-                return res.status(503).json({ message: "Unable to send verification email. Please try again later." });
-            }
+            await newUser.save();
             return res.status(201).json({
-                success: "PENDING",
-                message: "Verification email has been sent to your account. Check your email for further instructions.",
+                success: true,
+                message: "Account created successfully. You can now sign in.",
             });
         }
 
@@ -117,8 +104,6 @@ export const loginController = async(req,res)=>{
             const validPassword = await bcrypt.compare(password, user.password)
             if (validPassword === false){
                 return res.status(401).json("Invalid email or password");
-            } else if(user.isVerified===false){
-                return res.status(403).json("Email not verified, please check your mail");
             } else{
                 return sendToken(buildAuthenticatedUserDetails(user), res);
             }
@@ -200,5 +185,106 @@ export const getUpdatedUser = async(req, res) => {
         }  
     } catch(err){
         return res.status(500).json({ message: "Unable to refresh user." });
+    }
+};
+
+const GENERIC_FORGOT_PASSWORD_MESSAGE =
+    "If an account with that email exists, a password reset link has been sent.";
+
+const findValidResetRecord = async (userId, token) => {
+    if (!mongoose.Types.ObjectId.isValid(userId) || typeof token !== "string" || !token.trim()) {
+        return { valid: false, status: 400, message: "Password reset link is invalid or has expired." };
+    }
+
+    const record = await PasswordReset.findOne({ userId });
+    if (!record) {
+        return { valid: false, status: 400, message: "Password reset link is invalid or has expired." };
+    }
+
+    if (record.expiresAt.getTime() < Date.now()) {
+        await PasswordReset.deleteOne({ _id: record._id });
+        return { valid: false, status: 410, message: "Password reset link has expired. Please request a new one." };
+    }
+
+    const isMatch = await compareString(token, record.tokenHash);
+    if (!isMatch) {
+        return { valid: false, status: 400, message: "Password reset link is invalid or has expired." };
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+        await PasswordReset.deleteOne({ _id: record._id });
+        return { valid: false, status: 404, message: "Account not found." };
+    }
+
+    return { valid: true, record, user };
+};
+
+export const forgotPasswordController = async (req, res) => {
+    try {
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (!validEmail || email.length > 254) {
+            return res.status(400).json({ message: "Please enter a valid email address." });
+        }
+
+        if (!hasEmailConfiguration()) {
+            return res.status(503).json({ message: "Password reset email is not configured on this server." });
+        }
+
+        const user = await User.findOne({ email });
+        if (!user) {
+            // Return the same response whether or not an account exists so callers cannot probe registered emails.
+            return res.status(200).json({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
+        }
+
+        try {
+            await sendPasswordResetEmail(user);
+        } catch {
+            return res.status(503).json({ message: "Unable to send password reset email. Please try again later." });
+        }
+
+        return res.status(200).json({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
+    } catch {
+        return res.status(500).json({ message: "Unable to process password reset request." });
+    }
+};
+
+export const verifyResetTokenController = async (req, res) => {
+    try {
+        const result = await findValidResetRecord(req.params.userId, req.params.token);
+        if (!result.valid) {
+            return res.status(result.status).json({ valid: false, message: result.message });
+        }
+        return res.status(200).json({ valid: true });
+    } catch {
+        return res.status(500).json({ valid: false, message: "Unable to verify password reset link." });
+    }
+};
+
+export const resetPasswordController = async (req, res) => {
+    try {
+        const { userId, token, newPassword } = req.body;
+        if (!isStrongPassword(newPassword)) {
+            return res.status(400).json({ message: PASSWORD_REQUIREMENTS_MESSAGE });
+        }
+
+        const result = await findValidResetRecord(userId, token);
+        if (!result.valid) {
+            return res.status(result.status).json({ message: result.message });
+        }
+
+        const hashedPassword = await hashString(newPassword);
+        await Promise.all([
+            User.findByIdAndUpdate(result.user._id, { password: hashedPassword }),
+            PasswordReset.deleteMany({ userId: result.user._id }),
+        ]);
+
+        return res.status(200).json({
+            message: "Password reset successfully. You can now sign in with your new password.",
+        });
+    } catch {
+        return res.status(500).json({ message: "Unable to reset password." });
     }
 };

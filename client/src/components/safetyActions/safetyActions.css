@@ -1,3 +1,5 @@
+/* Styles the block, mute, and report menu along with the modal report submission dialog.
+   Provides accessible focus outlines and dark-mode surface contrast for safety controls. */
 .safetyActions{
     display: flex;
     align-items: center;

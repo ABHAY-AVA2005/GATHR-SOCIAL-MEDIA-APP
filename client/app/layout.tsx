@@ -1,3 +1,5 @@
+// Defines the root Next.js HTML shell, global CSS imports, and app metadata.
+// Wraps every route in Redux and PersistGate providers for shared client state.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Providers from "./providers";
@@ -16,7 +18,9 @@ import "../src/components/safetyActions/safetyActions.css";
 import "../src/components/themeSwitch/themeSwitch.css";
 import "../src/components/translationControl/translationControl.css";
 import "../src/components/uploadPost/uploadPost.css";
+import "../src/components/locationPicker/locationPicker.css";
 import "../src/legacyPages/HomePage/homepage.css";
+import "../src/legacyPages/explorePage/explorePage.css";
 import "../src/legacyPages/editProfilePage/editProfilePage.css";
 import "../src/legacyPages/followersPage/followersPage.css";
 import "../src/legacyPages/gatheringPlannerPage/gatheringPlannerPage.css";
@@ -31,7 +35,7 @@ import "../src/legacyPages/registerPage/registerPage.css";
 export const metadata: Metadata = {
   title: "GATHR — Share moments and stay connected",
   description: "Share moments and connect with people on GATHR.",
-  icons: { icon: "/assets/logo.jpeg" },
+  manifest: "/manifest.json",
   openGraph: {
     title: "GATHR — Share moments and stay connected",
     description: "Share moments and connect with people on GATHR.",

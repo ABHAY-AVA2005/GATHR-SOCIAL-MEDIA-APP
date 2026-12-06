@@ -1,6 +1,6 @@
 // Shows page links, user search, and the signed-in user's profile shortcut.
 // Sharing this bar keeps navigation consistent as users move between pages.
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "../../hooks/useAppNavigation";
 import { useSelector } from "react-redux";
 import ThemeSwitch from "../themeSwitch/themeSwitch";
@@ -10,8 +10,11 @@ export default function NavBar(){
     const navigate = useNavigate()
     const mode = useSelector((state)=>state.mode);
     const user = useSelector((state)=>state.user);
+    const token = useSelector((state)=>state.token);
     const [compressNav, setCompressNav] = useState(false);
     const [activeSearch, setActiveSearch] = useState(false);
+    const searchBoxRef = useRef(null);
+    const searchButtonRef = useRef(null);
     const [profilePhoto, setProfilePhoto] = useState("/assets/logo.jpeg");
     const [unreadNotifications, setUnreadNotifications] = useState(0);
     useEffect(()=>{
@@ -41,20 +44,50 @@ export default function NavBar(){
             clearTimeout(timer);
         };
     },[token]);
+    useEffect(() => {
+        if (!activeSearch) return undefined;
+        const handleOutsideClick = (event) => {
+            const target = event.target;
+            if (
+                searchBoxRef.current?.contains(target) ||
+                searchButtonRef.current?.contains(target)
+            ) {
+                return;
+            }
+            setActiveSearch(false);
+            setCompressNav(false);
+        };
+        document.addEventListener("mousedown", handleOutsideClick);
+        return () => document.removeEventListener("mousedown", handleOutsideClick);
+    }, [activeSearch]);
     const [searchTerm, setSearchTerm] = useState("");
     const [searchResults, setsearchResults]=useState([]);
+    const [postSearchResults, setPostSearchResults] = useState([]);
     const handleSearch = useCallback(async()=>{
         try{
-            if (searchTerm!==""){
-                const response = await axios.get(`${process.env.REACT_APP_SERVER}/users/searchuser/${encodeURIComponent(searchTerm)}`);
-                setsearchResults(response.data);
+            const trimmed = searchTerm.trim();
+            if (trimmed!==""){
+                const encoded = encodeURIComponent(trimmed);
+                const [userRes, postRes] = await Promise.all([
+                    axios.get(`${process.env.REACT_APP_SERVER}/users/searchuser/${encoded}`),
+                    token
+                        ? axios.get(`${process.env.REACT_APP_SERVER}/searchposts/${encoded}`, {
+                            headers: { Authorization: `GATHR ${token}` },
+                            withCredentials: true,
+                        })
+                        : Promise.resolve({ data: [] }),
+                ]);
+                setsearchResults(Array.isArray(userRes.data) ? userRes.data : []);
+                setPostSearchResults(Array.isArray(postRes.data) ? postRes.data : []);
             } else{
                 setsearchResults([]);
+                setPostSearchResults([]);
             }
         } catch(err){
             setsearchResults([]);
+            setPostSearchResults([]);
         }
-    },[searchTerm]);
+    },[searchTerm, token]);
     const handleSearchClick = (user)=>{
         navigate(`/profile/${user.username}`);
         toggleSearch();
@@ -93,7 +126,7 @@ export default function NavBar(){
                     <i className="material-symbols-outlined" aria-hidden="true">Home</i>
                     <p> Home </p>
                 </button>            
-                <button type="button" className="navOptions search" aria-expanded={activeSearch} aria-controls="navbar-search" onClick={toggleSearch}>
+                <button ref={searchButtonRef} type="button" className="navOptions search" aria-expanded={activeSearch} aria-controls="navbar-search" onClick={toggleSearch}>
                     <i className="material-symbols-outlined" aria-hidden="true">search</i>
                     <p> Search </p>
                 </button> 
@@ -109,10 +142,10 @@ export default function NavBar(){
                     <i className="material-symbols-outlined" aria-hidden="true">chat</i>
                     <p> Messages </p>
                 </button>
-                <div className="navOptions explore">
+                <button type="button" className="navOptions explore" onClick={()=>navigate("/explore")}>
                     <i className="material-symbols-outlined" aria-hidden="true">explore</i>
                     <p> Explore </p>
-                </div>
+                </button>
                 <button type="button" className="navOptions gatherPlanner" onClick={()=>navigate("/gather")}>
                     <i className="material-symbols-outlined" aria-hidden="true">event</i>
                     <p> Plan a gathering </p>
@@ -130,15 +163,36 @@ export default function NavBar(){
                     <p> Profile </p>
                 </button>            
             </div>
-            <div id="navbar-search" className={activeSearch?"searchBox active":"searchBox"} aria-label="Search users" aria-hidden={!activeSearch}>
+            <div ref={searchBoxRef} id="navbar-search" className={activeSearch?"searchBox active":"searchBox"} aria-label="Search users" aria-hidden={!activeSearch}>
                 <input aria-label="Search users" placeholder="Search" className="searchBoxSearch" type="text" tabIndex={activeSearch ? 0 : -1} onChange={(e)=>{setSearchTerm(e.target.value)}}/>
                 <div className="searchresults">
+                    {searchResults.length > 0 && <p className="searchSectionLabel">Accounts</p>}
                     {searchResults.map((user)=>(
                         <button type="button" className="searchedUser" key={user._id} tabIndex={activeSearch ? 0 : -1} onClick={()=>handleSearchClick(user)}>
                             <img className="profilePhoto" alt="" src={user.profilePhoto}/>
                             <div className="userdetails">
                                 <p className="username">{user.username}</p>
                                 <p className="displayname">{user.firstName+" "+user.lastName}</p>
+                            </div>
+                        </button>
+                    ))}
+                    {postSearchResults.length > 0 && <p className="searchSectionLabel">Posts &amp; Locations</p>}
+                    {postSearchResults.map((post)=>(
+                        <button
+                            type="button"
+                            className="searchedUser"
+                            key={post._id}
+                            tabIndex={activeSearch ? 0 : -1}
+                            onClick={()=>{
+                                setActiveSearch(false);
+                                setCompressNav(false);
+                                navigate(`/posts/${post._id}`);
+                            }}
+                        >
+                            <i className="material-symbols-outlined searchPostIcon" aria-hidden="true">article</i>
+                            <div className="userdetails">
+                                <p className="username">{post.location || "Post"}</p>
+                                <p className="displayname">{(post.desc || "").slice(0, 60)}</p>
                             </div>
                         </button>
                     ))}

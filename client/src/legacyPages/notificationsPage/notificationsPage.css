@@ -1,3 +1,5 @@
+/* Styles the notifications feed list, unread indicators, and action-type icons.
+   Aligns the notification stream with the responsive NavBar shell. */
 .notificationsPage{
     display: flex;
     min-height: 100vh;

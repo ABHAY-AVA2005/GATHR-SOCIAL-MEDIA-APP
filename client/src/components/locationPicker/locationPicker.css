@@ -1,0 +1,83 @@
+/* Styles the location input row, action buttons, search dropdown, and embedded map frame.
+   Supports both light and dark themes inside the post-creation details panel. */
+/* Styles the location search input, action buttons, scrollable results list, and embedded map container.
+   Inherits theme borders and text colors so the picker blends cleanly into light and dark mode forms. */
+.locationPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #d1d1d1;
+}
+.dark /* Styles the location search input, action buttons, scrollable results list, and embedded map container.
+   Inherits theme borders and text colors so the picker blends cleanly into light and dark mode forms. */
+.locationPicker {
+  border-bottom-color: rgb(65, 65, 65);
+}
+.locationInputRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.locationInputRow .location {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+  padding: 6px 8px;
+}
+.locationInputRow button,
+.locationActions button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #aaa;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.locationActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.locationResults {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 130px;
+  overflow-y: auto;
+}
+.locationResults button {
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dark .locationResults button {
+  border-color: rgb(65, 65, 65);
+}
+.locationMapWrap {
+  margin-top: 4px;
+}
+.locationGoogleMap {
+  width: 100%;
+  height: 160px;
+  border: 0;
+  border-radius: 8px;
+}
+.locationError {
+  color: #dc2626;
+  font-size: 12px;
+}
+.locationHint {
+  color: #777;
+  font-size: 12px;
+}
+.dark .locationHint {
+  color: #aaa;
+}

@@ -6,6 +6,14 @@ import { compareString } from "../utils/compareString.js";
 
 export const verifyEmailController = async (req, res) => {
     const { userId, token } = req.params;
+    const prefersJson = Boolean(req.headers.accept && req.headers.accept.includes("application/json"));
+
+    const sendVerificationResponse = (status, success, message) => {
+        if (prefersJson) {
+            return res.status(status).json({ success, message });
+        }
+        return res.status(status).send(`<html><body><p>${message}</p></body></html>`);
+    };
 
     try {
         const result = await Verification.findOne({ userId });
@@ -19,8 +27,7 @@ export const verifyEmailController = async (req, res) => {
                 await Verification.findOneAndDelete({ userId });
                 await User.findOneAndDelete({ _id: userId });
 
-                const message = "Verification token has expired.";
-                res.status(200).send(`<html><body><p>${message}</p></body></html>`);
+                return sendVerificationResponse(prefersJson ? 410 : 200, false, "Verification token has expired.");
             } else {
                 // Checks the supplied code against its saved one-way hash while it is valid.
                 // Only a matching code allows the account to become active.
@@ -30,23 +37,19 @@ export const verifyEmailController = async (req, res) => {
                     await User.findOneAndUpdate({ _id: userId }, { isVerified: true });
                     await Verification.findOneAndDelete({ userId });
 
-                    const message = "Email verified successfully";
-                    res.status(200).send(`<html><body><p>${message}</p></body></html>`);
+                    return sendVerificationResponse(200, true, "Email verified successfully");
                 } else {
                     // Rejects a code that does not match the saved value.
                     // Leaving account data unchanged ensures an invalid link grants no access.
-                    const message = "Verification failed or link is invalid";
-                    res.status(200).send(`<html><body><p>${message}</p></body></html>`);
+                    return sendVerificationResponse(prefersJson ? 400 : 200, false, "Verification failed or link is invalid");
                 }
             }
         } else {
             // A missing code record means the link is unknown, expired, or already used.
             // Without a matching saved record, the account cannot be confirmed.
-            const message = "Invalid verification link. Try again later.";
-            res.status(200).send(`<html><body><p>${message}</p></body></html>`);
+            return sendVerificationResponse(prefersJson ? 400 : 200, false, "Invalid verification link. Try again later.");
         }
     } catch {
-        const message = "An error occurred during verification.";
-        res.status(500).send(`<html><body><p>${message}</p></body></html>`);
+        return sendVerificationResponse(500, false, "An error occurred during verification.");
     }
 };

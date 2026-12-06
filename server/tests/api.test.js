@@ -10,11 +10,20 @@ import app from "../app.js";
 import { User } from "../models/User.js";
 import { Post, Comment } from "../models/Post.js";
 import { Report } from "../models/Report.js";
+import PasswordReset from "../models/PasswordReset.js";
 import { googleOAuthClient } from "../services/googleAuthService.js";
 
 const TEST_DB_NAME = `gathr_audit_test_${process.pid}`;
 const TEST_PASSWORD = "AuditPass123!";
-const CONFIG_KEYS = ["auth_email", "auth_password", "app_url", "GATHR_MODERATOR_IDS", "GOOGLE_CLIENT_ID"];
+const CONFIG_KEYS = [
+    "RESEND_API_KEY",
+    "RESEND_FROM_EMAIL",
+    "RESEND_FROM",
+    "APP_URL",
+    "app_url",
+    "GATHR_MODERATOR_IDS",
+    "GOOGLE_CLIENT_ID",
+];
 const savedEmailConfig = Object.fromEntries(
     CONFIG_KEYS.map((key) => [key, process.env[key]])
 );
@@ -786,7 +795,7 @@ test("Google sign-in verifies existing accounts without creating new ones", asyn
     }
 });
 
-test("registration validates input and does not create orphan accounts without email setup", async () => {
+test("registration validates input and creates an active account without email verification", async () => {
     const invalid = await request("/register", {
         method: "POST",
         body: { email: "bad", username: "bad", password: "short" },
@@ -794,7 +803,7 @@ test("registration validates input and does not create orphan accounts without e
     assert.equal(invalid.status, 400);
 
     const email = `${testUsernamePrefix}new@example.test`;
-    const noEmailSetup = await request("/register", {
+    const registered = await request("/register", {
         method: "POST",
         body: {
             email,
@@ -805,8 +814,10 @@ test("registration validates input and does not create orphan accounts without e
             date_of_birth: "1990-01-01",
         },
     });
-    assert.equal(noEmailSetup.status, 503);
-    assert.equal(await User.findOne({ email }), null);
+    assert.equal(registered.status, 201);
+    const createdUser = await User.findOne({ email });
+    assert.ok(createdUser);
+    assert.equal(createdUser.isVerified, true);
 });
 
 test("post mutations validate input, remain scoped, and handle missing ids", async () => {
@@ -877,6 +888,94 @@ test("email HTML escaping handles all markup delimiters", async () => {
     );
     assert.match(email, /&lt;img src=x onerror=alert\(1\)&gt;/);
     assert.doesNotMatch(email, /<img src=x/);
+});
+
+test("forgot password and reset password persist hashed tokens, validate expiry, and update password", async () => {
+    const { sendPasswordResetEmail } = await import("../utils/sendEmail.js");
+    const resetUser = await createUser(`${testUsernamePrefix}reset`);
+
+    const unconfigured = await request("/forgot-password", {
+        method: "POST",
+        body: { email: resetUser.email },
+    });
+    assert.equal(unconfigured.status, 503);
+
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.RESEND_FROM_EMAIL = "GATHR <onboarding@resend.dev>";
+    process.env.APP_URL = "https://gathr.example";
+
+    try {
+        await assert.rejects(
+            () => sendPasswordResetEmail(resetUser, {
+                sendMail: async () => {
+                    throw new Error("Resend rejected");
+                },
+            }),
+            /Resend rejected/
+        );
+        assert.equal(await PasswordReset.countDocuments({ userId: resetUser._id }), 0);
+
+        let sentMail;
+        await sendPasswordResetEmail(resetUser, {
+            sendMail: async (mailOptions) => {
+                sentMail = mailOptions;
+            },
+        });
+        assert.equal(sentMail.from, "GATHR <onboarding@resend.dev>");
+        assert.equal(sentMail.to, resetUser.email);
+        const linkMatch = sentMail.html.match(/https:\/\/gathr\.example\/reset-password\/([^/]+)\/([^"]+)/);
+        assert.ok(linkMatch, "Reset link should appear in the rendered email.");
+        const [, linkUserId, rawToken] = linkMatch;
+        assert.equal(linkUserId, String(resetUser._id));
+
+        const storedRecord = await PasswordReset.findOne({ userId: resetUser._id });
+        assert.ok(storedRecord);
+        assert.notEqual(storedRecord.tokenHash, rawToken);
+
+        const validCheck = await request(`/reset-password/${linkUserId}/${rawToken}`);
+        assert.equal(validCheck.status, 200);
+        assert.equal((await validCheck.json()).valid, true);
+
+        const badTokenCheck = await request(`/reset-password/${linkUserId}/wrong-token`);
+        assert.equal(badTokenCheck.status, 400);
+
+        const weakReset = await request("/reset-password", {
+            method: "POST",
+            body: { userId: linkUserId, token: rawToken, newPassword: "weak" },
+        });
+        assert.equal(weakReset.status, 400);
+
+        const nextPassword = "NewAuditPass123!";
+        const completeReset = await request("/reset-password", {
+            method: "POST",
+            body: { userId: linkUserId, token: rawToken, newPassword: nextPassword },
+        });
+        assert.equal(completeReset.status, 200);
+        assert.equal(await PasswordReset.countDocuments({ userId: resetUser._id }), 0);
+
+        const reusedReset = await request("/reset-password", {
+            method: "POST",
+            body: { userId: linkUserId, token: rawToken, newPassword: "AnotherPass123!" },
+        });
+        assert.equal(reusedReset.status, 400);
+
+        const updatedUser = await User.findById(resetUser._id);
+        assert.equal(await bcrypt.compare(nextPassword, updatedUser.password), true);
+        assert.equal(await bcrypt.compare(TEST_PASSWORD, updatedUser.password), false);
+
+        await PasswordReset.create({
+            userId: resetUser._id,
+            tokenHash: "expired-hash",
+            expiresAt: new Date(Date.now() - 1000),
+        });
+        const expiredCheck = await request(`/reset-password/${linkUserId}/anything`);
+        assert.equal(expiredCheck.status, 410);
+        assert.equal(await PasswordReset.countDocuments({ userId: resetUser._id }), 0);
+    } finally {
+        delete process.env.RESEND_API_KEY;
+        delete process.env.RESEND_FROM_EMAIL;
+        delete process.env.APP_URL;
+    }
 });
 
 test("authentication endpoints are rate limited", async () => {

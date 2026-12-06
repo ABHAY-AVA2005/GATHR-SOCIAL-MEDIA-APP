@@ -46,7 +46,7 @@ const UserSchema = new mongoose.Schema(
         },
         date_of_birth:{
             type: Date,
-            required: true
+            required: false
         },
         followers:{
             type: Array,

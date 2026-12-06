@@ -13,7 +13,11 @@ services:
         generateValue: true
       - key: ORIGIN
         sync: false
-      - key: app_url
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: APP_URL
         sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false

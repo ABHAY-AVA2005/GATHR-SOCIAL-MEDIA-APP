@@ -102,6 +102,13 @@
 .profilepage button:hover{
     background-color: #e2e2e2;
 }
+.dark .profilepage button{
+    background-color: #262b30;
+    color: #ffffff;
+}
+.dark .profilepage button:hover{
+    background-color: #343a40;
+}
 .profilepage button.follow:hover{
     background-color: rgb(10, 173, 238);
 }

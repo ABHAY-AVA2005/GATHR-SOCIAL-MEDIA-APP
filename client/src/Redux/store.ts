@@ -1,3 +1,5 @@
+// Configures the Redux Toolkit store with redux-persist for auth, user, and theme state.
+// Exports typed dispatch and selector hooks for TypeScript and Next.js route components.
 import {
   FLUSH,
   PAUSE,

@@ -1,3 +1,5 @@
+/* Defines the two-pane direct messaging layout, conversation list, and chat thread bubbles.
+   Handles mobile single-pane switching when a conversation is selected. */
 .messagesPage{
     display: flex;
     height: 100vh;

@@ -6,6 +6,7 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import Comments from "../comments/comments";
 import SafetyActions from "../safetyActions/safetyActions";
+import isVideoMediaUrl from "../../utils/isVideoMediaUrl";
 import TranslationControl from "../translationControl/translationControl";
 export function convertTime(timeStr) {
     try {
@@ -150,12 +151,22 @@ export default function Post(props){
                 </div>
             </div>
             <div className="postbody">
-                <img
-                    src={post.img}
-                    alt={currentPost.altText || currentPost.desc || `Photo posted by @${currentPost.userId.username}`}
-                    loading="lazy"
-                    decoding="async"
-                />
+                {isVideoMediaUrl(post.img) ? (
+                    <video
+                        src={post.img}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        aria-label={currentPost.altText || currentPost.desc || `Video posted by @${currentPost.userId.username}`}
+                    />
+                ) : (
+                    <img
+                        src={post.img}
+                        alt={currentPost.altText || currentPost.desc || `Photo posted by @${currentPost.userId.username}`}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                )}
             </div>
             <div className="postActions">
                 <div className="likesAndComments">
@@ -169,8 +180,10 @@ export default function Post(props){
                 {currentPost.likes && Object.keys(currentPost.likes).length>0 && <p className="likes">{Object.keys(currentPost.likes).length+" likes"}</p>}
                 {currentPost.desc!==""&&
                 <div className="description">
-                    <span className="username">{currentPost.userId.username}</span>
-                    <p>{currentPost.desc}</p>
+                    <p className="descriptionText">
+                        <span className="username">{currentPost.userId.username}</span>{" "}
+                        {currentPost.desc}
+                    </p>
                     <TranslationControl text={currentPost.desc}/>
                 </div>}
                 {!showComments && currentPost.comments && currentPost.comments.length>0 &&

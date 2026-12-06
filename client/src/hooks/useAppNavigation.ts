@@ -1,3 +1,5 @@
+// Adapts Next.js App Router navigation and search params to match legacy React Router hooks.
+// Exposes useNavigate, useLocation, and useAppParams for profile, post, message, and auth routes.
 "use client";
 
 import { useCallback, useContext } from "react";
@@ -45,9 +47,18 @@ export function useLocation() {
 
 export function useAppParams() {
   const segments = useContext(RouteSegments);
+  const isResetRoute = segments[0] === "reset-password";
+  const isVerifyRoute = segments[0] === "users" && segments[1] === "verify";
+
   return {
     username: segments[0] === "profile" ? segments[1] : undefined,
     postId: segments[0] === "posts" ? segments[1] : undefined,
-    userId: segments[0] === "messages" ? segments[1] : undefined,
+    userId:
+      segments[0] === "messages" || isResetRoute
+        ? segments[1]
+        : isVerifyRoute
+          ? segments[2]
+          : undefined,
+    token: isResetRoute ? segments[2] : isVerifyRoute ? segments[3] : undefined,
   };
 }

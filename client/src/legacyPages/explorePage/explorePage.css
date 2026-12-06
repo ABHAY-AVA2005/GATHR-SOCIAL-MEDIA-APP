@@ -1,0 +1,37 @@
+/* Defines the responsive Explore page layout alongside the fixed desktop and mobile NavBar.
+   Adjusts left offsets and padding across breakpoints to keep the 3-column grid centered. */
+/* Defines responsive layout offsets for the Explore grid alongside the fixed navigation sidebar.
+   Adjusts margins and padding across desktop, tablet, and mobile breakpoints to prevent overlap. */
+.explorePage {
+  display: flex;
+  min-height: 100vh;
+}
+.exploreContent {
+  flex: 1;
+  margin-left: 250px;
+  padding: 24px 32px;
+  max-width: 1000px;
+}
+.exploreTitle {
+  margin: 0 0 18px;
+  font-size: 24px;
+}
+.exploreStatus {
+  color: #777;
+  font-size: 14px;
+}
+.dark .exploreStatus {
+  color: #aaa;
+}
+@media (max-width: 1000px) {
+  .exploreContent {
+    margin-left: 80px;
+    padding: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .exploreContent {
+    margin-left: 0;
+    padding: 72px 12px 72px;
+  }
+}

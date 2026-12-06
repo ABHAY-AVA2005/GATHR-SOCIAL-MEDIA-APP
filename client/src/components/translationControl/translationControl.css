@@ -1,3 +1,5 @@
+/* Styles the inline language selector, Translate trigger, and translated output block.
+   Keeps Gemini translation controls compact beneath post captions and chat messages. */
 .translationControl{
     display: flex;
     flex-wrap: wrap;
