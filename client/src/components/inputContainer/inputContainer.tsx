@@ -1,20 +1,34 @@
 // Displays the shared text field and its label on account and profile forms.
 // Clicking the label focuses the field so users can begin typing right away.
-import React, { useId, useState } from "react";
+import React, { useId, useState, type ChangeEvent, type InputHTMLAttributes } from "react";
 
-export default function InputContainer(props) {
+type InputContainerProps = {
+  type: string;
+  label: string;
+  required?: boolean;
+  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+  inputProps?: InputHTMLAttributes<HTMLInputElement>;
+};
+
+export default function InputContainer(props: InputContainerProps) {
   const generatedId = useId();
   const inputId = props.inputProps?.id || generatedId;
   const usesFloatingPlaceholder = !["date", "file"].includes(props.type);
   const isPassword = props.type === "password";
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-
   const isFile = props.type === "file";
   const isRequired = props.required ?? !isFile;
 
   return (
     <div className={`inputContainer${isPassword ? " inputContainer--password" : ""}`}>
-      <input id={inputId} type={isPassword && isPasswordVisible ? "text" : props.type} required={isRequired} onChange={props.onChange} placeholder={usesFloatingPlaceholder ? " " : undefined} {...props.inputProps}/>
+      <input
+        id={inputId}
+        type={isPassword && isPasswordVisible ? "text" : props.type}
+        required={isRequired}
+        onChange={props.onChange}
+        placeholder={usesFloatingPlaceholder ? " " : undefined}
+        {...props.inputProps}
+      />
       <label htmlFor={inputId}>{props.label}</label>
       {isPassword && (
         <button
