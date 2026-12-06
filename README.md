@@ -1,5 +1,7 @@
 # GATHR — Full-Stack Social Media Platform
 
+**Live App:** https://gathr-social-media-app.vercel.app/
+
 GATHR is a full-stack social media web application for sharing photos and videos, discovering public posts, messaging mutual followers, planning gatherings, and using opt-in Gemini AI tools for multimodal captioning, translation, and moderation triage.
 
 ---
