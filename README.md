@@ -94,6 +94,10 @@ sequenceDiagram
 - **Unified Search:** `client/src/components/navBar/navBar.jsx` searches both **Accounts** (`GET /users/searchuser/:query`) and **Posts & Locations** (`GET /searchposts/:query`) in parallel, with outside-click dismissal.
 - **Privacy, Safety & Messaging:** Private accounts, follow requests, blocking, muting, 1-to-1 mutual-follower messaging, notifications, and moderator report queues.
 
+### Moderators & Content Moderation
+- **Does GATHR have moderators?** Yes. Moderator access is granted via `GATHR_MODERATOR_IDS` in `server/.env` (a comma-separated list of MongoDB user IDs) and enforced server-side by `requireModerator` (`server/middleware/requireModerator.js`).
+- **What moderators can do:** Allowlisted accounts see the **Moderation** tab in the navbar (`/moderation`), can view pending reports (`GET /moderation/reports`), resolve/dismiss reports (`PATCH /moderation/reports/:id`), and request advisory Gemini AI triage (`POST /moderation/reports/:id/triage`)—while humans always retain final enforcement decisions.
+
 ---
 
 ## Backend Decisions & Why
