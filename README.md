@@ -185,6 +185,27 @@ Use **Node.js 22+** and a **MongoDB** database.
 
 ---
 
+## Technical Glossary
+
+| Term | Meaning in GATHR |
+|---|---|
+| **JWT (JSON Web Token)** | A signed digital token issued on login so the client can prove identity on API requests without sending the password again. |
+| **bcrypt** | A slow, salted one-way hashing algorithm used to store passwords and password-reset tokens safely in MongoDB. |
+| **HTTP-only Cookie** | A browser cookie inaccessible to client-side JavaScript, protecting session tokens from XSS theft. |
+| **CORS (Cross-Origin Resource Sharing)** | Browser security policy configured in Express so only approved frontend origins (like `http://127.0.0.1:3000` or your Vercel URL) can call the API. |
+| **Rate Limiting** | Capping requests per IP within a time window (`express-rate-limit`) to stop brute-force logins, spam, and API abuse. |
+| **TTL Index (Time-To-Live)** | A MongoDB index (`expiresAt`) that automatically deletes expired documents such as password-reset tokens and old analytics records. |
+| **Cursor-Based Pagination** | Loading posts in batches using the last item's timestamp (`?cursor=...&limit=12`) instead of skipping rows, keeping scrolling fast at scale. |
+| **IntersectionObserver** | A browser API used on `/explore` to detect when the user scrolls near the bottom and automatically load the next batch of posts. |
+| **SSRF Protection** | Validating that media URLs sent to Gemini belong strictly to `https://res.cloudinary.com` with redirects disabled so attackers cannot probe internal servers. |
+| **Error Boundary (`error.tsx`)** | A React/Next.js fallback component that catches unexpected runtime UI errors and shows a safe recovery screen instead of a blank page. |
+| **ODM (Mongoose)** | Object Data Modeling library that enforces schemas, validation, and indexes on MongoDB collections. |
+| **CDN (Cloudinary)** | Content Delivery Network that stores and serves user-uploaded images and videos directly from edge servers. |
+| **Multimodal AI** | Gemini's ability to inspect both text and media (images/videos) together to generate captions and trending hashtags. |
+| **CI/CD** | Automated GitHub Actions checks (`.github/workflows/ci.yml`) that run typechecking, builds, and syntax checks on every push. |
+
+---
+
 ## License
 
 Distributed under the MIT License. See [LICENSE](./LICENSE).
